@@ -1,0 +1,18 @@
+{
+  "request": "/users/:user_token/setlists/",
+  "status": 200,
+  "captured": "2026-12-24T22:01:09.379Z",
+  "body": {
+    "count": 1,
+    "next": null,
+    "previous": null,
+    "results": [
+      {
+        "id": 1741767,
+        "is_buildable": false,
+        "name": "Fixtures",
+        "num_sets": 4
+      }
+    ]
+  }
+}

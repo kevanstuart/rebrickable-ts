@@ -1,7 +1,9 @@
 import { ENDPOINTS } from '../endpoints';
 import type { CallOptions, HttpClient } from '../http/client';
-import { buildPath } from '../http/url';
+import { buildPath, type PathParams } from '../http/url';
 import type { SetBuild, UserProfile } from '../models';
+import { SetListsResource } from './user-set-lists';
+import { UserSetsResource } from './user-sets';
 
 /**
  * One Rebrickable user's account, reached with their user token.
@@ -10,12 +12,20 @@ import type { SetBuild, UserProfile } from '../models';
 export class UserResource {
   readonly #http: HttpClient;
   readonly #token: string;
+  /** Every set in the user's collection, across all their Set Lists */
+  readonly sets: UserSetsResource;
+  /** The user's Set Lists and the sets in each */
+  readonly setLists: SetListsResource;
 
   constructor(http: HttpClient, token: string) {
     if (!token) throw new TypeError('A Rebrickable user token is required');
 
     this.#http = http;
     this.#token = token;
+
+    const path = (template: string, params?: PathParams) => this.#path(template, params);
+    this.sets = new UserSetsResource(http, path);
+    this.setLists = new SetListsResource(http, path);
   }
 
   /**
@@ -39,7 +49,7 @@ export class UserResource {
     return this.#http.get(this.#path(ENDPOINTS.USERS.BUILD, { set_num: setNum }), options);
   }
 
-  #path(template: string, params: Record<string, string | number> = {}): string {
+  #path(template: string, params: PathParams = {}): string {
     return buildPath(template, { ...params, user_token: this.#token });
   }
 }

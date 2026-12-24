@@ -1,0 +1,11 @@
+{
+  "request": "/users/:user_token/setlists/",
+  "status": 201,
+  "captured": "2026-12-24T22:01:14.872Z",
+  "body": {
+    "id": 1742216,
+    "is_buildable": false,
+    "name": "live-test-fixtures",
+    "num_sets": 0
+  }
+}

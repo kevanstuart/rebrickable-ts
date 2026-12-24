@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Rebrickable, RebrickableError, type UserResource } from '..';
 
 const apiKey = process.env.REBRICKABLE_API_KEY;
@@ -192,6 +192,59 @@ describe.skipIf(!apiKey)('live API', { timeout: 30_000 }, () => {
       const profile = await rebrickable.user(me.token).profile();
 
       expect(profile.username).toBe(username);
+    });
+
+    it('reads the sets in the collection', async () => {
+      const sets = await me.sets.list({ search: 'death star' });
+
+      expect(sets.results.map(({ set }) => set.set_num)).toContain('75034-1');
+      await expect(me.sets.get('8043-1')).resolves.toMatchObject({ quantity: 1 });
+    });
+
+    /**
+     * Works on its own Set List, deleted at the end. A list left behind by a
+     * failed run is deleted by the next `yarn fixtures`, as its name starts
+     * with "live-test-".
+     */
+    describe('set list writes', () => {
+      let listId: number | undefined;
+
+      afterAll(async () => {
+        if (listId !== undefined) await me.setLists.delete(listId);
+      });
+
+      it('creates, fills, updates and deletes a set list', async () => {
+        const list = await me.setLists.create({ name: `live-test-${Date.now()}` });
+        listId = list.id;
+        expect(list).toMatchObject({ num_sets: 0, is_buildable: false });
+
+        await expect(me.setLists.update(list.id, { is_buildable: true })).resolves.toMatchObject({
+          is_buildable: true,
+        });
+
+        await expect(me.setLists.sets.add(list.id, { set_num: '10270-1' })).resolves.toEqual({
+          set_num: '10270-1',
+          quantity: 1,
+          include_spares: false,
+        });
+        const batch = await me.setLists.sets.add(list.id, [
+          { set_num: '10270-1' },
+          { set_num: '21309-1', quantity: 2 },
+        ]);
+        expect(batch.map((set) => set.set_num)).toEqual(['21309-1']);
+
+        await expect(
+          me.setLists.sets.update(list.id, '21309-1', { quantity: 1 }),
+        ).resolves.toMatchObject({ quantity: 1 });
+        await me.setLists.sets.remove(list.id, '10270-1');
+
+        const sets = await me.setLists.sets.list(list.id);
+        expect(sets.results.map(({ set }) => set.set_num)).toEqual(['21309-1']);
+
+        await me.setLists.delete(list.id);
+        listId = undefined;
+        await expect(me.setLists.get(list.id)).rejects.toMatchObject({ status: 404 });
+      });
     });
   });
 });

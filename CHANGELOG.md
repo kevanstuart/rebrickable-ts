@@ -9,6 +9,9 @@ All notable changes to this package are documented here. The format follows [Kee
 - `badges` resource with `list`, `listAll` and `get`, for the badges users can earn on Rebrickable.
 - `login(username, password)` and `user(token)`, returning a user's account with `profile()` and `build(setNum)`.
 - Error URLs show `:user_token` in place of a user's token.
+- `me.sets` for the user's whole collection, with `list`, `listAll`, `get`, `add`, `update`, `remove` and `sync`.
+- `me.setLists` with `list`, `listAll`, `get`, `create`, `update` and `delete`, and `me.setLists.sets` for the sets in one list.
+- `add` methods take one item or an array, sent as a form or as JSON as Rebrickable expects, and type the result to match.
 
 ## [0.1.0] - 2026-10-26
 

@@ -1,0 +1,9 @@
+{
+  "request": "/users/:user_token/setlists/1742216/sets/10270-1/",
+  "status": 200,
+  "captured": "2026-12-24T22:01:20.697Z",
+  "body": {
+    "quantity": 3,
+    "include_spares": false
+  }
+}

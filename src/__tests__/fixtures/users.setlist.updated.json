@@ -1,0 +1,11 @@
+{
+  "request": "/users/:user_token/setlists/1742216/",
+  "status": 200,
+  "captured": "2026-12-24T22:01:16.241Z",
+  "body": {
+    "id": 1742216,
+    "is_buildable": false,
+    "name": "live-test-renamed",
+    "num_sets": 0
+  }
+}

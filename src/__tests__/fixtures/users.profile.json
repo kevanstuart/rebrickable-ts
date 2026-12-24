@@ -1,7 +1,7 @@
 {
   "request": "/users/:user_token/profile/",
   "status": 200,
-  "captured": "2026-12-24T13:52:59.419Z",
+  "captured": "2026-12-24T22:01:03.905Z",
   "body": {
     "user_id": 2785744,
     "username": "rbc-fixtures-7k2q",
@@ -15,12 +15,12 @@
       "badges": []
     },
     "lego": {
-      "total_sets": 0,
+      "total_sets": 4,
       "total_loose_parts": 0,
-      "total_set_parts": 0,
+      "total_set_parts": 1371,
       "lost_set_parts": 0,
-      "all_parts": 0,
-      "total_figs": 0,
+      "all_parts": 1371,
+      "total_figs": 4,
       "is_stale": false
     },
     "avatar_img": null

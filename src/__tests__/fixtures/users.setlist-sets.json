@@ -1,0 +1,57 @@
+{
+  "request": "/users/:user_token/setlists/1741767/sets/?page_size=3",
+  "status": 200,
+  "captured": "2026-12-24T22:01:12.267Z",
+  "body": {
+    "count": 3,
+    "next": null,
+    "previous": null,
+    "results": [
+      {
+        "list_id": 1741767,
+        "quantity": 1,
+        "include_spares": false,
+        "set": {
+          "set_num": "75034-1",
+          "name": "Death Star Troopers",
+          "year": 2014,
+          "theme_id": 158,
+          "num_parts": 100,
+          "set_img_url": "https://cdn.rebrickable.com/media/sets/75034-1/1302.jpg",
+          "set_url": "https://rebrickable.com/sets/75034-1/death-star-troopers/",
+          "last_modified_dt": "2016-05-29T00:32:51.549134Z"
+        }
+      },
+      {
+        "list_id": 1741767,
+        "quantity": 1,
+        "include_spares": false,
+        "set": {
+          "set_num": "8043-1",
+          "name": "Motorized Excavator",
+          "year": 2010,
+          "theme_id": 1,
+          "num_parts": 1127,
+          "set_img_url": "https://cdn.rebrickable.com/media/sets/8043-1/2842.jpg",
+          "set_url": "https://rebrickable.com/sets/8043-1/motorized-excavator/",
+          "last_modified_dt": "2016-07-21T20:38:49.233983Z"
+        }
+      },
+      {
+        "list_id": 1741767,
+        "quantity": 2,
+        "include_spares": false,
+        "set": {
+          "set_num": "30386-1",
+          "name": "Poe Dameron's X-wing Fighter",
+          "year": 2020,
+          "theme_id": 158,
+          "num_parts": 72,
+          "set_img_url": "https://cdn.rebrickable.com/media/sets/30386-1/55595.jpg",
+          "set_url": "https://rebrickable.com/sets/30386-1/poe-damerons-x-wing-fighter/",
+          "last_modified_dt": "2024-08-20T11:55:57.020289Z"
+        }
+      }
+    ]
+  }
+}
