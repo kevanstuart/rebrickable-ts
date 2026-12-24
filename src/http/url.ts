@@ -44,3 +44,24 @@ export const appendQuery = (url: URL, query: QueryParams = {}): URL => {
 
   return url;
 };
+
+/**
+ * Encodes an object as a form body, skipping `undefined` values. Unlike query
+ * flags, `false` is sent, because leaving a field out of a form can mean
+ * "leave it unchanged" rather than "turn it off".
+ */
+export const encodeForm = (body: object): string => {
+  const form = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(body)) {
+    if (value === undefined) continue;
+
+    if (typeof value !== 'string' && typeof value !== 'number' && typeof value !== 'boolean') {
+      throw new TypeError(`Unsupported value for form field "${key}"`);
+    }
+
+    form.set(key, String(value));
+  }
+
+  return form.toString();
+};

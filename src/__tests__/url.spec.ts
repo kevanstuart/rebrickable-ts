@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appendQuery, buildPath } from '../http/url';
+import { appendQuery, buildPath, encodeForm } from '../http/url';
 
 describe('buildPath', () => {
   it('fills placeholders with URL-encoded values', () => {
@@ -47,5 +47,24 @@ describe('appendQuery', () => {
     expect(() => appendQuery(new URL('https://example.com/'), { search: { a: 1 } })).toThrow(
       /search/,
     );
+  });
+});
+
+describe('encodeForm', () => {
+  it('encodes strings, numbers and both booleans, and skips undefined', () => {
+    expect(
+      encodeForm({
+        name: 'A & B',
+        quantity: 0,
+        include_spares: false,
+        is_buildable: true,
+        x: undefined,
+      }),
+    ).toBe('name=A+%26+B&quantity=0&include_spares=false&is_buildable=true');
+  });
+
+  it('rejects values a form cannot carry', () => {
+    expect(() => encodeForm({ set_num: null })).toThrow(/"set_num"/);
+    expect(() => encodeForm({ set_num: ['1-1'] })).toThrow(/"set_num"/);
   });
 });

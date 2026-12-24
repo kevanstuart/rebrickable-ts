@@ -1,6 +1,6 @@
 import type { APIResourceList } from '../models';
 import { extractDetail, RebrickableError } from './errors';
-import { appendQuery, type QueryParams } from './url';
+import { appendQuery, encodeForm, type QueryParams } from './url';
 
 export const DEFAULT_BASE_URL = 'https://rebrickable.com/api/v3';
 
@@ -44,6 +44,21 @@ export interface RequestOptions extends CallOptions {
   query?: QueryParams;
 }
 
+/**
+ * A request body. One object is sent as a form, the way Rebrickable takes a
+ * single item; an array is sent as JSON, the way it takes several at once.
+ */
+export type RequestBody = object | readonly object[];
+
+export interface WriteOptions extends RequestOptions {
+  body?: RequestBody;
+}
+
+interface Payload {
+  contentType: string;
+  data: string;
+}
+
 const sleep = (ms: number, signal?: AbortSignal): Promise<void> =>
   new Promise((resolve, reject) => {
     signal?.throwIfAborted();
@@ -85,6 +100,23 @@ export class HttpClient {
     return this.#request<T>('GET', this.#resolve(path, options.query), options.signal);
   }
 
+  async post<T>(path: string, options: WriteOptions = {}): Promise<T> {
+    return this.#write<T>('POST', path, options);
+  }
+
+  async put<T>(path: string, options: WriteOptions = {}): Promise<T> {
+    return this.#write<T>('PUT', path, options);
+  }
+
+  async patch<T>(path: string, options: WriteOptions = {}): Promise<T> {
+    return this.#write<T>('PATCH', path, options);
+  }
+
+  /** Rebrickable answers a delete with an empty `204`, so there is nothing to return */
+  async delete(path: string, options: RequestOptions = {}): Promise<void> {
+    await this.#request('DELETE', this.#resolve(path, options.query), options.signal);
+  }
+
   /**
    * Yields every item of a paginated list endpoint, following `next` links.
    * Any `page` in the query is ignored, and `page_size` defaults to the
@@ -106,6 +138,12 @@ export class HttpClient {
     }
   }
 
+  async #write<T>(method: string, path: string, options: WriteOptions): Promise<T> {
+    const url = this.#resolve(path, options.query);
+    const payload = options.body === undefined ? undefined : toPayload(options.body);
+    return this.#request<T>(method, url, options.signal, payload);
+  }
+
   #resolve(path: string, query: QueryParams = {}): URL {
     assertValidQuery(query);
     return appendQuery(new URL(path.replace(/^\/+/, ''), this.#baseUrl), query);
@@ -120,16 +158,24 @@ export class HttpClient {
     return url;
   }
 
-  async #request<T>(method: string, url: URL, signal?: AbortSignal): Promise<T> {
+  /**
+   * Sends the request, retrying after a 429. Retrying a write is safe because
+   * Rebrickable rejects a throttled request before acting on it.
+   */
+  async #request<T>(method: string, url: URL, signal?: AbortSignal, payload?: Payload): Promise<T> {
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      Authorization: `key ${this.#apiKey}`,
+    };
+    if (payload) headers['Content-Type'] = payload.contentType;
+
     for (let attempt = 0; ; attempt++) {
       await this.#throttle(signal);
 
       const response = await this.#fetch(url, {
         method,
-        headers: {
-          Accept: 'application/json',
-          Authorization: `key ${this.#apiKey}`,
-        },
+        headers,
+        body: payload?.data ?? null,
         signal: signal ?? null,
       });
 
@@ -179,6 +225,11 @@ const assertValidQuery = (query: QueryParams): void => {
     }
   }
 };
+
+const toPayload = (body: RequestBody): Payload =>
+  Array.isArray(body)
+    ? { contentType: 'application/json', data: JSON.stringify(body) }
+    : { contentType: 'application/x-www-form-urlencoded', data: encodeForm(body) };
 
 const parseBody = async (response: Response): Promise<unknown> => {
   const text = await response.text();
