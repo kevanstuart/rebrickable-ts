@@ -1,4 +1,5 @@
 import { type ClientOptions, HttpClient } from './http/client';
+import { BadgesResource } from './resources/badges';
 import { ColorsResource } from './resources/colors';
 import { ElementsResource } from './resources/elements';
 import { MinifigsResource } from './resources/minifigs';
@@ -17,6 +18,7 @@ import { ThemesResource } from './resources/themes';
  * ```
  */
 export class Rebrickable {
+  readonly badges: BadgesResource;
   readonly colors: ColorsResource;
   readonly elements: ElementsResource;
   readonly minifigs: MinifigsResource;
@@ -28,6 +30,7 @@ export class Rebrickable {
   constructor(options: ClientOptions) {
     const http = new HttpClient(options);
 
+    this.badges = new BadgesResource(http);
     this.colors = new ColorsResource(http);
     this.elements = new ElementsResource(http);
     this.minifigs = new MinifigsResource(http);

@@ -18,6 +18,21 @@ describe.skipIf(!apiKey)('live API', { timeout: 30_000 }, () => {
     rebrickable = new Rebrickable({ apiKey: apiKey ?? '' });
   });
 
+  describe('badges', () => {
+    it('gets a badge by ID', async () => {
+      const badge = await rebrickable.badges.get(1);
+
+      expect(badge).toMatchObject({ id: 1, code: expect.any(String), level: 1 });
+    });
+
+    it('lists badges', async () => {
+      const badges = await rebrickable.badges.list({ page_size: 5 });
+
+      expect(badges.count).toBeGreaterThan(0);
+      expect(badges.results).toHaveLength(5);
+    });
+  });
+
   describe('colors', () => {
     it('gets a color by ID', async () => {
       const color = await rebrickable.colors.get(4);

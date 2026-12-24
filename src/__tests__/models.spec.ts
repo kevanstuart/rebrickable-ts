@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type {
   APIResourceList,
+  Badge,
   Color,
   Element,
   LegoSet,
@@ -18,6 +19,8 @@ import type {
   SetPart,
   Theme,
 } from '../models';
+import badgesGet from './fixtures/badges.get.json';
+import badgesList from './fixtures/badges.list.json';
 import colorsGet from './fixtures/colors.get.json';
 import colorsList from './fixtures/colors.list.json';
 import elementsGet from './fixtures/elements.get.json';
@@ -51,6 +54,15 @@ import themesList from './fixtures/themes.list.json';
  * doesn't send, or types it differently, `yarn typecheck` fails.
  */
 describe('models match captured API responses', () => {
+  it('badges', () => {
+    const checked: unknown[] = [
+      badgesGet.body satisfies Badge,
+      badgesList.body satisfies APIResourceList<Badge>,
+    ];
+
+    expect(checked).not.toContain(undefined);
+  });
+
   it('colors', () => {
     const checked: unknown[] = [
       colorsGet.body satisfies Color,
