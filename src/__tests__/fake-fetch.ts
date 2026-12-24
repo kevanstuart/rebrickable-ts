@@ -17,14 +17,23 @@ export const createFakeFetch = (...responses: FakeResponse[]) => {
     const next = queue.shift();
     if (!next) throw new Error('Fake fetch received an unexpected request');
 
-    const body = typeof next.body === 'string' ? next.body : JSON.stringify(next.body ?? {});
-    return new Response(body, { status: next.status ?? 200, headers: next.headers ?? {} });
+    const status = next.status ?? 200;
+    // A 204 response can't carry a body
+    const body =
+      status === 204
+        ? null
+        : typeof next.body === 'string'
+          ? next.body
+          : JSON.stringify(next.body ?? {});
+    return new Response(body, { status, headers: next.headers ?? {} });
   });
 
   const urls = () => fetch.mock.calls.map(([input]) => String(input));
   const headers = (call = 0) => new Headers(fetch.mock.calls[call]?.[1]?.headers);
+  const method = (call = 0) => fetch.mock.calls[call]?.[1]?.method;
+  const body = (call = 0) => fetch.mock.calls[call]?.[1]?.body;
 
-  return { fetch, urls, headers };
+  return { fetch, urls, headers, method, body };
 };
 
 export const page = <T>(results: T[], next: string | null = null) => ({

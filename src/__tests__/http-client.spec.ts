@@ -137,6 +137,92 @@ describe('HttpClient', () => {
     });
   });
 
+  describe('writes', () => {
+    it.each(['post', 'put', 'patch'] as const)(
+      'sends one object as a form with %s',
+      async (verb) => {
+        const fake = createFakeFetch({ status: 201, body: { id: 7 } });
+
+        const data = await client(fake.fetch)[verb]('/users/abc/setlists/', {
+          body: { name: 'Wishlist & spares', num_sets: 2, is_buildable: false, extra: undefined },
+        });
+
+        expect(data).toEqual({ id: 7 });
+        expect(fake.method()).toBe(verb.toUpperCase());
+        expect(fake.urls()).toEqual([`${BASE}/users/abc/setlists/`]);
+        expect(fake.headers().get('content-type')).toBe('application/x-www-form-urlencoded');
+        expect(fake.headers().get('authorization')).toBe('key test-key');
+        expect(fake.body()).toBe('name=Wishlist+%26+spares&num_sets=2&is_buildable=false');
+      },
+    );
+
+    it('sends an array as JSON', async () => {
+      const fake = createFakeFetch({ status: 201, body: [] });
+      const sets = [
+        { set_num: '8043-1', quantity: 1 },
+        { set_num: '8110-1', quantity: 2, include_spares: false },
+      ];
+
+      await client(fake.fetch).post('/users/abc/sets/', { body: sets });
+
+      expect(fake.headers().get('content-type')).toBe('application/json');
+      expect(fake.body()).toBe(JSON.stringify(sets));
+    });
+
+    it('sends no body or content type when there is no body', async () => {
+      const fake = createFakeFetch({ body: {} });
+
+      await client(fake.fetch).post('/users/_token/');
+
+      expect(fake.body()).toBeNull();
+      expect(fake.headers().has('content-type')).toBe(false);
+    });
+
+    it('rejects unsupported form values without a request', async () => {
+      const fake = createFakeFetch();
+
+      await expect(
+        client(fake.fetch).post('/users/abc/setlists/', { body: { name: ['a', 'b'] } }),
+      ).rejects.toThrow(new TypeError('Unsupported value for form field "name"'));
+      expect(fake.fetch).not.toHaveBeenCalled();
+    });
+
+    it('deletes and resolves with nothing on an empty 204', async () => {
+      const fake = createFakeFetch({ status: 204 });
+
+      await expect(client(fake.fetch).delete('/users/abc/setlists/7/')).resolves.toBeUndefined();
+      expect(fake.method()).toBe('DELETE');
+      expect(fake.body()).toBeNull();
+    });
+
+    it('throws a RebrickableError with the validation body', async () => {
+      const body = { name: ['This field is required.'] };
+      const fake = createFakeFetch({ status: 400, body });
+
+      await expect(
+        client(fake.fetch).post('/users/abc/setlists/', { body: {} }),
+      ).rejects.toMatchObject({ status: 400, body });
+    });
+
+    it('resends the same body after a 429', async () => {
+      vi.useFakeTimers();
+      const fake = createFakeFetch(
+        { status: 429, headers: { 'retry-after': '1' }, body: {} },
+        { status: 201, body: { id: 7 } },
+      );
+
+      const result = client(fake.fetch).post('/users/abc/setlists/', {
+        body: { name: 'Wishlist' },
+      });
+      await vi.advanceTimersByTimeAsync(1000);
+      vi.useRealTimers();
+
+      await expect(result).resolves.toEqual({ id: 7 });
+      expect(fake.body(1)).toBe(fake.body(0));
+      expect(fake.headers(1).get('content-type')).toBe('application/x-www-form-urlencoded');
+    });
+  });
+
   describe('paginate', () => {
     it('follows next links until the last page', async () => {
       const fake = createFakeFetch(
