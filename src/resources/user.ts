@@ -1,0 +1,45 @@
+import { ENDPOINTS } from '../endpoints';
+import type { CallOptions, HttpClient } from '../http/client';
+import { buildPath } from '../http/url';
+import type { SetBuild, UserProfile } from '../models';
+
+/**
+ * One Rebrickable user's account, reached with their user token.
+ * Get one from `rebrickable.login()` or `rebrickable.user()`.
+ */
+export class UserResource {
+  readonly #http: HttpClient;
+  readonly #token: string;
+
+  constructor(http: HttpClient, token: string) {
+    if (!token) throw new TypeError('A Rebrickable user token is required');
+
+    this.#http = http;
+    this.#token = token;
+  }
+
+  /**
+   * The user token, to store and reuse with `rebrickable.user()` instead of
+   * logging in again. Treat it like a password.
+   */
+  get token(): string {
+    return this.#token;
+  }
+
+  /** The user's profile, reward points and collection totals */
+  async profile(options: CallOptions = {}): Promise<UserProfile> {
+    return this.#http.get(this.#path(ENDPOINTS.USERS.PROFILE), options);
+  }
+
+  /**
+   * How many parts the user needs to build a set, e.g. `75034-1`, using
+   * their default Build Settings and their collection of sets and parts.
+   */
+  async build(setNum: string, options: CallOptions = {}): Promise<SetBuild> {
+    return this.#http.get(this.#path(ENDPOINTS.USERS.BUILD, { set_num: setNum }), options);
+  }
+
+  #path(template: string, params: Record<string, string | number> = {}): string {
+    return buildPath(template, { ...params, user_token: this.#token });
+  }
+}

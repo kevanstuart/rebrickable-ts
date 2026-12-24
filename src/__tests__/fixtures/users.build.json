@@ -1,0 +1,38 @@
+{
+  "request": "/users/:user_token/build/75034-1/",
+  "status": 200,
+  "captured": "2026-12-24T13:53:00.876Z",
+  "body": {
+    "user": 2785744,
+    "inventory": 15266,
+    "user_list": null,
+    "pct_owned": 18.556701030927837,
+    "num_missing": 79,
+    "num_ignored": 3,
+    "num_owned_less_ignored": 18,
+    "total_parts": 100,
+    "total_parts_less_ignored": 97,
+    "build_options": {
+      "ignore_print": true,
+      "ignore_mold": true,
+      "ignore_altp": false,
+      "ignore_minifigs": true,
+      "ignore_non_lego": true,
+      "sort_by": 1,
+      "color": 1,
+      "theme": null,
+      "min_parts": 50,
+      "max_parts": 5000,
+      "min_year": 2010,
+      "max_year": 3000,
+      "added_days_ago": 180,
+      "inc_official": true,
+      "inc_custom": true,
+      "inc_bmodels": false,
+      "inc_accessory": false,
+      "inc_premium": true,
+      "inc_alts": true,
+      "inc_owned": false
+    }
+  }
+}

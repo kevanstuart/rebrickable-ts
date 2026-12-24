@@ -1,7 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { Rebrickable, RebrickableError } from '..';
+import { Rebrickable, RebrickableError, type UserResource } from '..';
 
 const apiKey = process.env.REBRICKABLE_API_KEY;
+/** A throwaway test account, never a real one: the user tests read and change it */
+const { REBRICKABLE_USERNAME: username, REBRICKABLE_PASSWORD: password } = process.env;
 
 /**
  * Hits the real Rebrickable API.
@@ -158,6 +160,38 @@ describe.skipIf(!apiKey)('live API', { timeout: 30_000 }, () => {
         set_num: '75034-1',
         quantity: expect.any(Number),
       });
+    });
+  });
+
+  describe.skipIf(!username || !password)('user account', () => {
+    let me: UserResource;
+
+    beforeAll(async () => {
+      me = await rebrickable.login(username ?? '', password ?? '');
+    });
+
+    it('rejects wrong credentials', async () => {
+      await expect(rebrickable.login(username ?? '', 'not-the-password')).rejects.toMatchObject({
+        status: 403,
+      });
+    });
+
+    it('gets the profile', async () => {
+      const profile = await me.profile();
+
+      expect(profile).toMatchObject({ username, lego: { total_sets: expect.any(Number) } });
+    });
+
+    it('gets the build match for a set', async () => {
+      const build = await me.build('75034-1');
+
+      expect(build).toMatchObject({ total_parts: expect.any(Number), build_options: {} });
+    });
+
+    it('reuses a saved token', async () => {
+      const profile = await rebrickable.user(me.token).profile();
+
+      expect(profile.username).toBe(username);
     });
   });
 });

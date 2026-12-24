@@ -1,0 +1,28 @@
+{
+  "request": "/users/:user_token/profile/",
+  "status": 200,
+  "captured": "2026-12-24T13:52:59.419Z",
+  "body": {
+    "user_id": 2785744,
+    "username": "rbc-fixtures-7k2q",
+    "email": "user@example.com",
+    "last_activity": "2026-12-24T13:49:23.428925Z",
+    "last_ip": "192.0.2.1",
+    "location": null,
+    "rewards": {
+      "points": 15,
+      "level": 2,
+      "badges": []
+    },
+    "lego": {
+      "total_sets": 0,
+      "total_loose_parts": 0,
+      "total_set_parts": 0,
+      "lost_set_parts": 0,
+      "all_parts": 0,
+      "total_figs": 0,
+      "is_stale": false
+    },
+    "avatar_img": null
+  }
+}
