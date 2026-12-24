@@ -1,3 +1,4 @@
+export * from './Badge';
 export * from './Color';
 export * from './Common';
 export * from './Element';

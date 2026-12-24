@@ -1,0 +1,33 @@
+{
+  "request": "/users/badges/?page_size=3",
+  "status": 200,
+  "captured": "2026-12-24T08:12:38.805Z",
+  "body": {
+    "count": 63,
+    "next": "https://rebrickable.com/api/v3/users/badges/?page=2&page_size=3",
+    "previous": null,
+    "results": [
+      {
+        "id": 1,
+        "code": "MOC",
+        "level": 1,
+        "name": "MOC Designer",
+        "descr": "Submit your first approved MOC."
+      },
+      {
+        "id": 2,
+        "code": "MOC",
+        "level": 2,
+        "name": "MOC Designer",
+        "descr": "Submit 10 approved MOCs."
+      },
+      {
+        "id": 3,
+        "code": "MOC",
+        "level": 3,
+        "name": "MOC Designer",
+        "descr": "Have over 100 approved MOCs."
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "request": "/users/badges/1/",
+  "status": 200,
+  "captured": "2026-12-24T08:12:40.108Z",
+  "body": {
+    "id": 1,
+    "code": "MOC",
+    "level": 1,
+    "name": "MOC Designer",
+    "descr": "Submit your first approved MOC."
+  }
+}

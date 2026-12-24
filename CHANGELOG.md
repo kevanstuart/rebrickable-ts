@@ -2,6 +2,12 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `badges` resource with `list`, `listAll` and `get`, for the badges users can earn on Rebrickable.
+
 ## [0.1.0] - 2026-10-26
 
 First release.
@@ -17,4 +23,5 @@ First release.
 - Request cancelling with `AbortSignal`, and a custom `fetch` option.
 - ESM, CommonJS and type definitions, with no runtime dependencies. Supports Node.js 18 and later.
 
+[Unreleased]: https://github.com/kevanstuart/rebrickable-ts/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/kevanstuart/rebrickable-ts/releases/tag/v0.1.0

@@ -39,6 +39,7 @@ console.log(set.name, set.num_parts); // Death Star Troopers 100
 | `themes` | `list`, `listAll`, `get` |
 | `partCategories` | `list`, `listAll`, `get` |
 | `elements` | `get` |
+| `badges` | `list`, `listAll`, `get` |
 
 Filters use the API's own parameter names, so the [Rebrickable docs](https://rebrickable.com/api/v3/docs/) apply directly:
 

@@ -15,6 +15,9 @@ const REQUEST_INTERVAL = 1100;
 
 /** Fixture name → request path. Small page sizes keep the fixtures readable. */
 const CAPTURES: Record<string, string> = {
+  'badges.list': '/users/badges/?page_size=3',
+  'badges.get': '/users/badges/1/',
+
   'colors.list': '/lego/colors/?page_size=3',
   'colors.get': '/lego/colors/4/',
 
