@@ -189,7 +189,7 @@ export class HttpClient {
         continue;
       }
 
-      throw new RebrickableError(response.status, url.toString(), body);
+      throw new RebrickableError(response.status, redactUserToken(url), body);
     }
   }
 
@@ -224,6 +224,19 @@ const assertValidQuery = (query: QueryParams): void => {
       throw new TypeError(`${param} must be a whole number, got ${got}`);
     }
   }
+};
+
+/**
+ * User paths carry the user token, which works like a password, so it is
+ * replaced in the URL an error reports.
+ */
+const redactUserToken = (url: URL): string => {
+  const redacted = new URL(url);
+  redacted.pathname = redacted.pathname.replace(
+    /\/users\/(?!_token\/|badges\/)[^/]+\//,
+    '/users/:user_token/',
+  );
+  return redacted.toString();
 };
 
 const toPayload = (body: RequestBody): Payload =>

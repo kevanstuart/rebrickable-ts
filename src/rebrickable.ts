@@ -1,4 +1,6 @@
-import { type ClientOptions, HttpClient } from './http/client';
+import { ENDPOINTS } from './endpoints';
+import { type CallOptions, type ClientOptions, HttpClient } from './http/client';
+import type { UserToken } from './models';
 import { BadgesResource } from './resources/badges';
 import { ColorsResource } from './resources/colors';
 import { ElementsResource } from './resources/elements';
@@ -7,6 +9,7 @@ import { PartCategoriesResource } from './resources/part-categories';
 import { PartsResource } from './resources/parts';
 import { SetsResource } from './resources/sets';
 import { ThemesResource } from './resources/themes';
+import { UserResource } from './resources/user';
 
 /**
  * Entry point for the Rebrickable API.
@@ -26,9 +29,11 @@ export class Rebrickable {
   readonly parts: PartsResource;
   readonly sets: SetsResource;
   readonly themes: ThemesResource;
+  readonly #http: HttpClient;
 
   constructor(options: ClientOptions) {
     const http = new HttpClient(options);
+    this.#http = http;
 
     this.badges = new BadgesResource(http);
     this.colors = new ColorsResource(http);
@@ -38,5 +43,35 @@ export class Rebrickable {
     this.parts = new PartsResource(http);
     this.sets = new SetsResource(http);
     this.themes = new ThemesResource(http);
+  }
+
+  /**
+   * Logs in as a Rebrickable user and returns their account.
+   * `username` can also be the account's email address.
+   * Rejects with a `RebrickableError` (status 403) if the credentials are wrong.
+   *
+   * @example
+   * ```ts
+   * const me = await rebrickable.login('username', 'password');
+   * const profile = await me.profile();
+   * ```
+   */
+  async login(
+    username: string,
+    password: string,
+    options: CallOptions = {},
+  ): Promise<UserResource> {
+    if (!username || !password) throw new TypeError('A username and password are required');
+
+    const { user_token } = await this.#http.post<UserToken>(ENDPOINTS.USERS.TOKEN, {
+      ...options,
+      body: { username, password },
+    });
+    return new UserResource(this.#http, user_token);
+  }
+
+  /** A user's account from a token saved earlier from `login()`, without logging in again */
+  user(token: string): UserResource {
+    return new UserResource(this.#http, token);
   }
 }

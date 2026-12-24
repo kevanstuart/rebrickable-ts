@@ -72,6 +72,22 @@ const { results } = await rebrickable.sets.parts('75034-1', { inc_part_details: 
 console.log(results[0]?.part.year_from);
 ```
 
+## User accounts
+
+Calls about a user's own collection need that user's token as well as your API key. Log in once, then keep the token so you don't have to log in again:
+
+```ts
+const me = await rebrickable.login('username-or-email', 'password');
+const profile = await me.profile();
+const build = await me.build('75034-1'); // how much of a set they can build
+console.log(`${build.pct_owned.toFixed(0)}% owned`);
+
+// Later, without the password
+const sameUser = rebrickable.user(savedToken); // savedToken = me.token
+```
+
+Treat the token like a password. It isn't shown by `console.log` or `JSON.stringify`, and it's replaced with `:user_token` in error URLs.
+
 ## Errors
 
 A failed request throws a `RebrickableError` with the HTTP status and Rebrickable's error detail:

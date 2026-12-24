@@ -11,3 +11,4 @@ export type { PartCategoriesResource } from './resources/part-categories';
 export type { PartsResource } from './resources/parts';
 export type { SetsResource } from './resources/sets';
 export type { ThemesResource } from './resources/themes';
+export type { UserResource } from './resources/user';

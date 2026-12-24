@@ -4,8 +4,13 @@
  *
  * Usage: yarn fixtures   (reads REBRICKABLE_API_KEY from .env)
  *
- * Makes about 30 requests, one every 1.1 seconds. Only public catalogue
- * data is saved; the API key is sent as a header and never written to disk.
+ * Makes about 30 requests, one every 1.1 seconds. The API key is sent as a
+ * header and never written to disk.
+ *
+ * With REBRICKABLE_USERNAME and REBRICKABLE_PASSWORD also set, it logs in and
+ * captures user endpoints too. Use a throwaway test account: these fixtures are
+ * committed. The user token is replaced with `:user_token`, and `sanitize`
+ * replaces personal fields with placeholders before anything is saved.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 
@@ -53,6 +58,18 @@ const CAPTURES: Record<string, string> = {
   'errors.not-found': '/lego/sets/111-111/',
 };
 
+/** Fixture name → user request path; `:user_token` is filled in after logging in */
+const USER_CAPTURES: Record<string, string> = {
+  'users.profile': '/users/:user_token/profile/',
+  'users.build': '/users/:user_token/build/75034-1/',
+};
+
+/** Personal fields replaced before saving, with reserved example values */
+const PLACEHOLDERS: Record<string, string> = {
+  email: 'user@example.com',
+  last_ip: '192.0.2.1',
+};
+
 /** Sets that should contain other sets; the first non-empty one is saved as `sets.subsets`. */
 const SUBSET_CANDIDATES = ['65771-1', '66708-1', '66456-1', 'K7140-1', '5004406-1'];
 
@@ -64,12 +81,36 @@ if (!apiKey) {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const request = async (path: string): Promise<{ status: number; body: unknown }> => {
+const request = async (
+  path: string,
+  form?: Record<string, string>,
+): Promise<{ status: number; body: unknown }> => {
   await sleep(REQUEST_INTERVAL);
   const response = await fetch(`${BASE_URL}${path}`, {
-    headers: { Accept: 'application/json', Authorization: `key ${apiKey}` },
+    method: form ? 'POST' : 'GET',
+    headers: {
+      Accept: 'application/json',
+      Authorization: `key ${apiKey}`,
+      ...(form && { 'Content-Type': 'application/x-www-form-urlencoded' }),
+    },
+    ...(form && { body: new URLSearchParams(form).toString() }),
   });
   return { status: response.status, body: await response.json().catch(() => null) };
+};
+
+/** Replaces personal fields at any depth, and the user token anywhere it appears */
+const sanitize = (value: unknown, token: string): unknown => {
+  if (typeof value === 'string') return value.replaceAll(token, ':user_token');
+  if (Array.isArray(value)) return value.map((item) => sanitize(item, token));
+  if (typeof value === 'object' && value !== null) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [
+        key,
+        key in PLACEHOLDERS && item !== null ? PLACEHOLDERS[key] : sanitize(item, token),
+      ]),
+    );
+  }
+  return value;
 };
 
 const save = async (name: string, path: string, status: number, body: unknown) => {
@@ -104,6 +145,33 @@ for (const setNum of SUBSET_CANDIDATES) {
   }
 }
 if (!subsetsFound) failures.push('sets.subsets (no candidate set contained other sets)');
+
+const { REBRICKABLE_USERNAME: username, REBRICKABLE_PASSWORD: password } = process.env;
+
+if (username && password) {
+  const invalid = await request('/users/_token/', { username, password: 'not-the-password' });
+  if (invalid.status === 403)
+    await save('errors.invalid-credentials', '/users/_token/', 403, invalid.body);
+  else failures.push(`errors.invalid-credentials (${invalid.status})`);
+
+  const login = await request('/users/_token/', { username, password });
+  const token = (login.body as { user_token?: string } | null)?.user_token;
+
+  if (token) {
+    for (const [name, path] of Object.entries(USER_CAPTURES)) {
+      const { status, body } = await request(path.replace(':user_token', token));
+      if (status === 200) await save(name, path, status, sanitize(body, token));
+      console.log(`${status === 200 ? 'ok  ' : 'FAIL'} ${status} ${name}`);
+      if (status !== 200) failures.push(`${name} (${status})`);
+    }
+  } else {
+    failures.push(`login (${login.status}); check REBRICKABLE_USERNAME and REBRICKABLE_PASSWORD`);
+  }
+} else {
+  console.log(
+    'skip     users.* (set REBRICKABLE_USERNAME and REBRICKABLE_PASSWORD to capture them)',
+  );
+}
 
 if (failures.length > 0) {
   console.error(`\n${failures.length} capture(s) need attention:\n  ${failures.join('\n  ')}`);

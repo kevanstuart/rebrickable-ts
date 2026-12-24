@@ -12,6 +12,8 @@
 
 Copy `.env.example` to `.env` and add your Rebrickable API key (from your account settings, under API) to run the live tests and capture fixtures.
 
+To cover the user endpoints as well, add `REBRICKABLE_USERNAME` and `REBRICKABLE_PASSWORD` for a **throwaway test account**, never your own. The user fixtures are committed, and the live tests change the account. `yarn fixtures` replaces the token, email and IP address with placeholders, but check any new user fixture for personal data before committing it.
+
 When to run what (all scripts are in `package.json`):
 
 - **`yarn verify`**: typecheck, Biome and all tests. A change is ready when this is green. With a key in `.env`, it includes the live tests.

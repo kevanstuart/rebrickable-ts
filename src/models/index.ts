@@ -7,3 +7,4 @@ export * from './Part';
 export * from './PartCategory';
 export * from './Set';
 export * from './Theme';
+export * from './User';

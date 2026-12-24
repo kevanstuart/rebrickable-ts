@@ -14,10 +14,12 @@ import type {
   PartColorDetails,
   PartDetails,
   SetAlternate,
+  SetBuild,
   SetInventoryItem,
   SetMinifig,
   SetPart,
   Theme,
+  UserProfile,
 } from '../models';
 import badgesGet from './fixtures/badges.get.json';
 import badgesList from './fixtures/badges.list.json';
@@ -47,6 +49,8 @@ import setsParts from './fixtures/sets.parts.json';
 import setsSubsets from './fixtures/sets.subsets.json';
 import themesGet from './fixtures/themes.get.json';
 import themesList from './fixtures/themes.list.json';
+import usersBuild from './fixtures/users.build.json';
+import usersProfile from './fixtures/users.profile.json';
 
 /**
  * Checks that the models match real API responses captured by `yarn fixtures`.
@@ -141,5 +145,14 @@ describe('models match captured API responses', () => {
 
     expect(line?.part).not.toHaveProperty('year_from');
     expect(line?.part).not.toHaveProperty('print_of');
+  });
+
+  it('users', () => {
+    const checked: unknown[] = [
+      usersProfile.body satisfies UserProfile,
+      usersBuild.body satisfies SetBuild,
+    ];
+
+    expect(checked).not.toContain(undefined);
   });
 });

@@ -7,6 +7,8 @@ All notable changes to this package are documented here. The format follows [Kee
 ### Added
 
 - `badges` resource with `list`, `listAll` and `get`, for the badges users can earn on Rebrickable.
+- `login(username, password)` and `user(token)`, returning a user's account with `profile()` and `build(setNum)`.
+- Error URLs show `:user_token` in place of a user's token.
 
 ## [0.1.0] - 2026-10-26
 
