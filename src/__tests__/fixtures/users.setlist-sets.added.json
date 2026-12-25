@@ -1,0 +1,11 @@
+{
+  "request": "/users/:user_token/setlists/1742216/sets/",
+  "status": 201,
+  "captured": "2026-12-24T22:01:19.329Z",
+  "body": [
+    {
+      "set_num": "21309-1",
+      "quantity": 2
+    }
+  ]
+}

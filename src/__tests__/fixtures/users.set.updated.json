@@ -1,0 +1,8 @@
+{
+  "request": "/users/:user_token/sets/8043-1/",
+  "status": 200,
+  "captured": "2026-12-24T22:01:24.718Z",
+  "body": {
+    "quantity": 1
+  }
+}

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type {
+  AddedUserSet,
   APIResourceList,
   Badge,
+  BatchAddedUserSet,
   Color,
   Element,
   LegoSet,
@@ -16,10 +18,14 @@ import type {
   SetAlternate,
   SetBuild,
   SetInventoryItem,
+  SetList,
+  SetListSetUpdate,
   SetMinifig,
   SetPart,
   Theme,
   UserProfile,
+  UserSet,
+  UserSetQuantity,
 } from '../models';
 import badgesGet from './fixtures/badges.get.json';
 import badgesList from './fixtures/badges.list.json';
@@ -51,6 +57,18 @@ import themesGet from './fixtures/themes.get.json';
 import themesList from './fixtures/themes.list.json';
 import usersBuild from './fixtures/users.build.json';
 import usersProfile from './fixtures/users.profile.json';
+import usersSet from './fixtures/users.set.json';
+import usersSetUpdated from './fixtures/users.set.updated.json';
+import usersSetlistCreated from './fixtures/users.setlist.created.json';
+import usersSetlist from './fixtures/users.setlist.json';
+import usersSetlistUpdated from './fixtures/users.setlist.updated.json';
+import usersSetlistSetAdded from './fixtures/users.setlist-set.added.json';
+import usersSetlistSet from './fixtures/users.setlist-set.json';
+import usersSetlistSetUpdated from './fixtures/users.setlist-set.updated.json';
+import usersSetlistSetsAdded from './fixtures/users.setlist-sets.added.json';
+import usersSetlistSets from './fixtures/users.setlist-sets.json';
+import usersSetlists from './fixtures/users.setlists.json';
+import usersSets from './fixtures/users.sets.json';
 
 /**
  * Checks that the models match real API responses captured by `yarn fixtures`.
@@ -151,6 +169,25 @@ describe('models match captured API responses', () => {
     const checked: unknown[] = [
       usersProfile.body satisfies UserProfile,
       usersBuild.body satisfies SetBuild,
+    ];
+
+    expect(checked).not.toContain(undefined);
+  });
+
+  it('user sets and set lists', () => {
+    const checked: unknown[] = [
+      usersSets.body satisfies APIResourceList<UserSet>,
+      usersSet.body satisfies UserSet,
+      usersSetUpdated.body satisfies UserSetQuantity,
+      usersSetlists.body satisfies APIResourceList<SetList>,
+      usersSetlist.body satisfies SetList,
+      usersSetlistCreated.body satisfies SetList,
+      usersSetlistUpdated.body satisfies SetList,
+      usersSetlistSets.body satisfies APIResourceList<UserSet>,
+      usersSetlistSet.body satisfies UserSet,
+      usersSetlistSetAdded.body satisfies AddedUserSet,
+      usersSetlistSetsAdded.body satisfies BatchAddedUserSet[],
+      usersSetlistSetUpdated.body satisfies SetListSetUpdate,
     ];
 
     expect(checked).not.toContain(undefined);

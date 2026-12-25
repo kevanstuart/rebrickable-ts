@@ -1,0 +1,8 @@
+{
+  "request": "/users/:user_token/setlists/1742216/sets/",
+  "status": 400,
+  "captured": "2026-12-24T22:01:22.026Z",
+  "body": [
+    "Set 10270-1 already exists in List 1742216. Use PUT/PATCH to update it instead."
+  ]
+}

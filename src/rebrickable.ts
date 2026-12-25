@@ -70,7 +70,12 @@ export class Rebrickable {
     return new UserResource(this.#http, user_token);
   }
 
-  /** A user's account from a token saved earlier from `login()`, without logging in again */
+  /**
+   * A user's account from a token saved earlier from `login()`, without
+   * logging in again. A token can stop working, for example after the user
+   * logs out of the Rebrickable website; requests then reject with a 404
+   * ("No UserProfile matches the given query."), and `login()` gets a new one.
+   */
   user(token: string): UserResource {
     return new UserResource(this.#http, token);
   }

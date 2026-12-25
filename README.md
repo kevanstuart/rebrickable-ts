@@ -41,6 +41,15 @@ console.log(set.name, set.num_parts); // Death Star Troopers 100
 | `elements` | `get` |
 | `badges` | `list`, `listAll`, `get` |
 
+After `rebrickable.login()`:
+
+| Resource | Methods |
+|---|---|
+| `me` | `profile`, `build`, `token` |
+| `me.sets` | `list`, `listAll`, `get`, `add`, `update`, `remove`, `sync` |
+| `me.setLists` | `list`, `listAll`, `get`, `create`, `update`, `delete` |
+| `me.setLists.sets` | `list`, `get`, `add`, `update`, `remove` |
+
 Filters use the API's own parameter names, so the [Rebrickable docs](https://rebrickable.com/api/v3/docs/) apply directly:
 
 ```ts
@@ -86,7 +95,24 @@ console.log(`${build.pct_owned.toFixed(0)}% owned`);
 const sameUser = rebrickable.user(savedToken); // savedToken = me.token
 ```
 
-Treat the token like a password. It isn't shown by `console.log` or `JSON.stringify`, and it's replaced with `:user_token` in error URLs.
+Treat the token like a password. It isn't shown by `console.log` or `JSON.stringify`, and it's replaced with `:user_token` in error URLs. A saved token can stop working, for example after the user logs out of the Rebrickable website; requests then fail with a 404, and `login()` gets a new token.
+
+### Sets and Set Lists
+
+A user's sets live in Set Lists. `me.sets` works across the whole collection, and `me.setLists.sets` works inside one list:
+
+```ts
+const { results } = await me.sets.list({ theme_id: 158 });
+
+const wishlist = await me.setLists.create({ name: 'Wishlist' });
+await me.setLists.sets.add(wishlist.id, { set_num: '75034-1' });
+await me.setLists.sets.add(wishlist.id, [{ set_num: '8043-1' }, { set_num: '10270-1', quantity: 2 }]);
+await me.setLists.sets.update(wishlist.id, '10270-1', { quantity: 1 });
+```
+
+Adding one set rejects if it can't be added. Adding several resolves with only the sets that were added; sets already there are skipped.
+
+`me.sets.sync(sets)` **replaces the whole collection**: any set not in the list is removed. It needs a Default Set List for Imports in the user's Rebrickable settings.
 
 ## Errors
 

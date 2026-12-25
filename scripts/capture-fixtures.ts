@@ -58,11 +58,31 @@ const CAPTURES: Record<string, string> = {
   'errors.not-found': '/lego/sets/111-111/',
 };
 
-/** Fixture name → user request path; `:user_token` is filled in after logging in */
+/** Fixture name → user request path; `:user_token` and `:list_id` are filled in after logging in */
 const USER_CAPTURES: Record<string, string> = {
   'users.profile': '/users/:user_token/profile/',
   'users.build': '/users/:user_token/build/75034-1/',
+  'users.sets': '/users/:user_token/sets/?page_size=3',
+  'users.set': '/users/:user_token/sets/8043-1/',
+  'users.setlists': '/users/:user_token/setlists/',
+  'users.setlist': '/users/:user_token/setlists/:list_id/',
+  'users.setlist-sets': '/users/:user_token/setlists/:list_id/sets/?page_size=3',
+  'users.setlist-set': '/users/:user_token/setlists/:list_id/sets/75034-1/',
 };
+
+/**
+ * The test account's "Fixtures" Set List is kept holding exactly these sets,
+ * so user fixtures come out the same from any machine or a fresh account.
+ */
+const FIXTURE_LIST = 'Fixtures';
+const FIXTURE_SETS = [
+  { set_num: '75034-1', quantity: 1 },
+  { set_num: '8043-1', quantity: 1 },
+  { set_num: '30386-1', quantity: 2 },
+];
+
+/** Set Lists the live tests create; any left behind by a failed run are deleted */
+const LIVE_TEST_LIST_PREFIX = 'live-test-';
 
 /** Personal fields replaced before saving, with reserved example values */
 const PLACEHOLDERS: Record<string, string> = {
@@ -81,19 +101,31 @@ if (!apiKey) {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+type Body = Record<string, string | number | boolean> | readonly object[];
+
 const request = async (
   path: string,
-  form?: Record<string, string>,
+  method = 'GET',
+  body?: Body,
 ): Promise<{ status: number; body: unknown }> => {
   await sleep(REQUEST_INTERVAL);
+  const json = Array.isArray(body);
   const response = await fetch(`${BASE_URL}${path}`, {
-    method: form ? 'POST' : 'GET',
+    method,
     headers: {
       Accept: 'application/json',
       Authorization: `key ${apiKey}`,
-      ...(form && { 'Content-Type': 'application/x-www-form-urlencoded' }),
+      ...(body && {
+        'Content-Type': json ? 'application/json' : 'application/x-www-form-urlencoded',
+      }),
     },
-    ...(form && { body: new URLSearchParams(form).toString() }),
+    ...(body && {
+      body: json
+        ? JSON.stringify(body)
+        : new URLSearchParams(
+            Object.entries(body).map(([key, value]): [string, string] => [key, String(value)]),
+          ).toString(),
+    }),
   });
   return { status: response.status, body: await response.json().catch(() => null) };
 };
@@ -149,20 +181,120 @@ if (!subsetsFound) failures.push('sets.subsets (no candidate set contained other
 const { REBRICKABLE_USERNAME: username, REBRICKABLE_PASSWORD: password } = process.env;
 
 if (username && password) {
-  const invalid = await request('/users/_token/', { username, password: 'not-the-password' });
-  if (invalid.status === 403)
+  const invalid = await request('/users/_token/', 'POST', {
+    username,
+    password: 'not-the-password',
+  });
+  if (invalid.status === 403) {
     await save('errors.invalid-credentials', '/users/_token/', 403, invalid.body);
-  else failures.push(`errors.invalid-credentials (${invalid.status})`);
+  } else {
+    failures.push(`errors.invalid-credentials (${invalid.status})`);
+  }
 
-  const login = await request('/users/_token/', { username, password });
+  const login = await request('/users/_token/', 'POST', { username, password });
   const token = (login.body as { user_token?: string } | null)?.user_token;
 
   if (token) {
-    for (const [name, path] of Object.entries(USER_CAPTURES)) {
-      const { status, body } = await request(path.replace(':user_token', token));
-      if (status === 200) await save(name, path, status, sanitize(body, token));
-      console.log(`${status === 200 ? 'ok  ' : 'FAIL'} ${status} ${name}`);
-      if (status !== 200) failures.push(`${name} (${status})`);
+    const user = `/users/${token}`;
+    /** Saves a user response with the token and personal fields replaced */
+    const saveUser = (name: string, path: string, status: number, body: unknown) =>
+      save(name, sanitize(path, token) as string, status, sanitize(body, token));
+    const check = (name: string, status: number, expected: number) => {
+      const ok = status === expected;
+      console.log(`${ok ? 'ok  ' : 'FAIL'} ${status} ${name}`);
+      if (!ok) failures.push(`${name} (${status})`);
+      return ok;
+    };
+
+    // Seed: one "Fixtures" list holding exactly FIXTURE_SETS, and no stray live-test lists
+    type SetListsBody = { results: { id: number; name: string }[] };
+    type ListSetsBody = { results: { quantity: number; set: { set_num: string } }[] };
+    const lists = ((await request(`${user}/setlists/?page_size=1000`)).body as SetListsBody)
+      .results;
+
+    for (const stray of lists.filter((list) => list.name.startsWith(LIVE_TEST_LIST_PREFIX))) {
+      await request(`${user}/setlists/${stray.id}/`, 'DELETE');
+      console.log(`seed     deleted leftover list ${stray.name}`);
+    }
+
+    let listId = lists.find((list) => list.name === FIXTURE_LIST)?.id;
+    if (listId === undefined) {
+      const created = await request(`${user}/setlists/`, 'POST', { name: FIXTURE_LIST });
+      listId = (created.body as { id: number }).id;
+      console.log(`seed     created list ${FIXTURE_LIST}`);
+    }
+    const list = `${user}/setlists/${listId}`;
+
+    const current = ((await request(`${list}/sets/?page_size=1000`)).body as ListSetsBody).results;
+    for (const { set, quantity } of current) {
+      const wanted = FIXTURE_SETS.find((fixture) => fixture.set_num === set.set_num);
+      if (!wanted) {
+        await request(`${list}/sets/${set.set_num}/`, 'DELETE');
+        console.log(`seed     removed ${set.set_num}`);
+      } else if (wanted.quantity !== quantity) {
+        await request(`${list}/sets/${set.set_num}/`, 'PATCH', { quantity: wanted.quantity });
+        console.log(`seed     set ${set.set_num} quantity to ${wanted.quantity}`);
+      }
+    }
+    const missing = FIXTURE_SETS.filter(
+      (wanted) => !current.some(({ set }) => set.set_num === wanted.set_num),
+    );
+    if (missing.length > 0) {
+      await request(`${list}/sets/`, 'POST', missing);
+      console.log(`seed     added ${missing.map((fixture) => fixture.set_num).join(', ')}`);
+    }
+
+    // Reads
+    for (const [name, template] of Object.entries(USER_CAPTURES)) {
+      const path = template.replace('/users/:user_token', user).replace(':list_id', String(listId));
+      const { status, body } = await request(path);
+      if (check(name, status, 200)) await saveUser(name, path, status, body);
+    }
+
+    // Writes, on a temporary list that is deleted at the end
+    const temp = await request(`${user}/setlists/`, 'POST', {
+      name: `${LIVE_TEST_LIST_PREFIX}fixtures`,
+    });
+    const tempId = (temp.body as { id?: number } | null)?.id;
+    if (check('users.setlist.created', temp.status, 201) && tempId !== undefined) {
+      await saveUser('users.setlist.created', `${user}/setlists/`, temp.status, temp.body);
+      const tempList = `${user}/setlists/${tempId}`;
+
+      const writes: [name: string, path: string, method: string, body: Body, status: number][] = [
+        [
+          'users.setlist.updated',
+          `${tempList}/`,
+          'PATCH',
+          { name: `${LIVE_TEST_LIST_PREFIX}renamed` },
+          200,
+        ],
+        ['users.setlist-set.added', `${tempList}/sets/`, 'POST', { set_num: '10270-1' }, 201],
+        [
+          'users.setlist-sets.added',
+          `${tempList}/sets/`,
+          'POST',
+          [{ set_num: '10270-1' }, { set_num: '21309-1', quantity: 2 }],
+          201,
+        ],
+        ['users.setlist-set.updated', `${tempList}/sets/10270-1/`, 'PATCH', { quantity: 3 }, 200],
+        ['errors.set-already-in-list', `${tempList}/sets/`, 'POST', { set_num: '10270-1' }, 400],
+      ];
+      for (const [name, path, method, body, status] of writes) {
+        const response = await request(path, method, body);
+        if (check(name, response.status, status)) {
+          await saveUser(name, path, response.status, response.body);
+        }
+      }
+
+      const deleted = await request(`${tempList}/`, 'DELETE');
+      check('delete temporary list', deleted.status, 204);
+    }
+
+    // Setting a fixture set's quantity to its current value changes nothing
+    const setUpdate = `${user}/sets/8043-1/`;
+    const updated = await request(setUpdate, 'PUT', { quantity: 1 });
+    if (check('users.set.updated', updated.status, 200)) {
+      await saveUser('users.set.updated', setUpdate, updated.status, updated.body);
     }
   } else {
     failures.push(`login (${login.status}); check REBRICKABLE_USERNAME and REBRICKABLE_PASSWORD`);

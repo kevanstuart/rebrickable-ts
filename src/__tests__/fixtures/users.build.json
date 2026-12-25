@@ -1,7 +1,7 @@
 {
   "request": "/users/:user_token/build/75034-1/",
   "status": 200,
-  "captured": "2026-12-24T13:53:00.876Z",
+  "captured": "2026-12-24T22:01:05.416Z",
   "body": {
     "user": 2785744,
     "inventory": 15266,
