@@ -15,3 +15,5 @@ An unofficial, zero-dependency TypeScript client for the Rebrickable API v3.
 1. **Plan first.** Research, then present the plan and wait for the user to accept it before editing code.
 2. **Branch** from an up-to-date `main` before the first edit.
 3. **Hand back a commit message** in the `CONTRIBUTING.md` format when the work is ready. The user commits, opens the pull request and merges.
+
+**Releasing** follows the steps in `CONTRIBUTING.md`: a `chore/release-<version>` PR, then the user tags `main` and approves the staged version on npm. Never publish from this machine.
