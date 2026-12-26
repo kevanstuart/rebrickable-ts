@@ -1,5 +1,4 @@
 import type { OrderingParameters, PaginationParameters } from '../Common';
-import type { Minifig } from '../Minifig';
 import type { SetPart } from '../Set';
 
 /** A part the user has lost from one of their sets */
@@ -30,16 +29,4 @@ export interface AddLostPartInput {
   inv_part_id: number;
   /** @defaultValue 1 */
   lost_quantity?: number;
-}
-
-/** A minifig in the sets of the user's collection */
-export interface UserMinifig {
-  quantity: number;
-  minifig: Minifig;
-}
-
-export interface ListUserMinifigsInput extends PaginationParameters, OrderingParameters {
-  /** Only this minifig, e.g. `fig-002520` */
-  fig_set_num?: string;
-  search?: string;
 }

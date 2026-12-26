@@ -24,7 +24,7 @@ import type {
   SetBuild,
   SetInventoryItem,
   SetList,
-  SetListSetUpdate,
+  SetListSetQuantity,
   SetMinifig,
   SetPart,
   Theme,
@@ -211,7 +211,7 @@ describe('models match captured API responses', () => {
       usersSetlistSet.body satisfies UserSet,
       usersSetlistSetAdded.body satisfies AddedUserSet,
       usersSetlistSetsAdded.body satisfies BatchAddedUserSet[],
-      usersSetlistSetUpdated.body satisfies SetListSetUpdate,
+      usersSetlistSetUpdated.body satisfies SetListSetQuantity,
     ];
 
     expect(checked).not.toContain(undefined);

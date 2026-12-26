@@ -37,7 +37,7 @@ export type BatchAddedUserSet = Pick<AddedUserSet, 'set_num'> & Partial<AddedUse
 export type UserSetQuantity = Pick<UserSet, 'quantity'>;
 
 /** Response from updating a set in one Set List */
-export type SetListSetUpdate = Pick<UserSet, 'quantity' | 'include_spares'>;
+export type SetListSetQuantity = Pick<UserSet, 'quantity' | 'include_spares'>;
 
 export interface ListUserSetsInput extends ListSetsInput {
   set_num?: string;

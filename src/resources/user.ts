@@ -1,8 +1,9 @@
 import { ENDPOINTS } from '../endpoints';
 import type { CallOptions, HttpClient } from '../http/client';
-import { buildPath, type PathParams } from '../http/url';
+import { buildPath, type PathParams, type UserPath } from '../http/url';
 import type { SetBuild, UserProfile } from '../models';
-import { LostPartsResource, UserMinifigsResource } from './user-lost-parts';
+import { LostPartsResource } from './user-lost-parts';
+import { UserMinifigsResource } from './user-minifigs';
 import { PartListsResource } from './user-part-lists';
 import { CollectionPartsResource, UserPartsResource } from './user-parts';
 import { SetListsResource } from './user-set-lists';
@@ -36,7 +37,7 @@ export class UserResource {
     this.#http = http;
     this.#token = token;
 
-    const path = (template: string, params?: PathParams) => this.#path(template, params);
+    const path: UserPath = (template, params) => this.#path(template, params);
     this.sets = new UserSetsResource(http, path);
     this.setLists = new SetListsResource(http, path);
     this.parts = new UserPartsResource(http, path);
