@@ -1,5 +1,6 @@
 import { ENDPOINTS } from '../endpoints';
 import type { CallOptions, HttpClient } from '../http/client';
+import type { UserPath } from '../http/url';
 import type {
   AllPagesInput,
   APIResourceList,
@@ -8,7 +9,6 @@ import type {
   ListUserPartsInput,
   UserPart,
 } from '../models';
-import type { UserPath } from './user-sets';
 
 /** Every loose part in the user's Part Lists. For parts in their sets too, use `me.allParts`. */
 export class UserPartsResource {

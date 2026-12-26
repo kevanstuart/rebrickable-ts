@@ -9,5 +9,6 @@ export * from './Set';
 export * from './Theme';
 export * from './User';
 export * from './UserLostPart';
+export * from './UserMinifig';
 export * from './UserPart';
 export * from './UserSet';

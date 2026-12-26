@@ -5,6 +5,9 @@
 export type QueryParams = object;
 export type PathParams = Readonly<Record<string, string | number>>;
 
+/** Builds a `/users/:user_token/…` path without exposing the token */
+export type UserPath = (template: string, params?: PathParams) => string;
+
 /**
  * Fills `:name` placeholders in an endpoint template with URL-encoded values.
  * Throws if a placeholder has no value, so a missing identifier never silently

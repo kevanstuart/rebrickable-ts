@@ -1,5 +1,6 @@
 import { ENDPOINTS } from '../endpoints';
 import type { CallOptions, HttpClient } from '../http/client';
+import type { UserPath } from '../http/url';
 import type {
   AddedUserPart,
   AddUserPartInput,
@@ -16,7 +17,6 @@ import type {
   UserPartQuantity,
   WithDetails,
 } from '../models';
-import type { UserPath } from './user-sets';
 
 /** The parts inside one of the user's Part Lists */
 export class PartListPartsResource {

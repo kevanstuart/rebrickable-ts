@@ -1,6 +1,6 @@
 import { ENDPOINTS } from '../endpoints';
 import type { CallOptions, HttpClient } from '../http/client';
-import type { PathParams } from '../http/url';
+import type { UserPath } from '../http/url';
 import type {
   AddedUserSet,
   AddUserSetInput,
@@ -12,9 +12,6 @@ import type {
   UserSet,
   UserSetQuantity,
 } from '../models';
-
-/** Builds a `/users/:user_token/…` path without exposing the token */
-export type UserPath = (template: string, params?: PathParams) => string;
 
 /**
  * Every set in the user's collection, merged across their Set Lists.

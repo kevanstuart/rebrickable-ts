@@ -1,5 +1,6 @@
 import { ENDPOINTS } from '../endpoints';
 import type { CallOptions, HttpClient } from '../http/client';
+import type { UserPath } from '../http/url';
 import type {
   AddedUserSet,
   AddUserSetInput,
@@ -9,13 +10,12 @@ import type {
   CreateSetListInput,
   ListSetListsInput,
   SetList,
+  SetListSetQuantity,
   SetListSetsInput,
-  SetListSetUpdate,
   UpdateSetListInput,
   UpdateSetListSetInput,
   UserSet,
 } from '../models';
-import type { UserPath } from './user-sets';
 
 /** The sets inside one of the user's Set Lists */
 export class SetListSetsResource {
@@ -41,10 +41,7 @@ export class SetListSetsResource {
 
   /** Get one set from a Set List, e.g. `75034-1` */
   async get(listId: number, setNum: string, options: CallOptions = {}): Promise<UserSet> {
-    return this.#http.get(
-      this.#path(ENDPOINTS.USERS.SETLIST_SET_DETAIL, { list_id: listId, set_num: setNum }),
-      options,
-    );
+    return this.#http.get(this.#detail(listId, setNum), options);
   }
 
   /**
@@ -77,19 +74,17 @@ export class SetListSetsResource {
     setNum: string,
     params: UpdateSetListSetInput,
     options: CallOptions = {},
-  ): Promise<SetListSetUpdate> {
-    return this.#http.patch(
-      this.#path(ENDPOINTS.USERS.SETLIST_SET_DETAIL, { list_id: listId, set_num: setNum }),
-      { ...options, body: params },
-    );
+  ): Promise<SetListSetQuantity> {
+    return this.#http.patch(this.#detail(listId, setNum), { ...options, body: params });
   }
 
   /** Remove a set from a Set List */
   async remove(listId: number, setNum: string, options: CallOptions = {}): Promise<void> {
-    return this.#http.delete(
-      this.#path(ENDPOINTS.USERS.SETLIST_SET_DETAIL, { list_id: listId, set_num: setNum }),
-      options,
-    );
+    return this.#http.delete(this.#detail(listId, setNum), options);
+  }
+
+  #detail(listId: number, setNum: string): string {
+    return this.#path(ENDPOINTS.USERS.SETLIST_SET_DETAIL, { list_id: listId, set_num: setNum });
   }
 }
 

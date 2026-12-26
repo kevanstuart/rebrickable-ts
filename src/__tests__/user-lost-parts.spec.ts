@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { LostPart, UserMinifig } from '../models';
+import type { LostPart } from '../models';
 import { Rebrickable } from '../rebrickable';
 import { createFakeFetch, page } from './fake-fetch';
 import lostPartExists from './fixtures/errors.lost-part-exists.json';
 import usersLostPartAdded from './fixtures/users.lost-part.added.json';
 import usersLostPartsAdded from './fixtures/users.lost-parts.added.json';
 import usersLostParts from './fixtures/users.lost-parts.json';
-import usersMinifigs from './fixtures/users.minifigs.json';
 
 const BASE = 'https://rebrickable.com/api/v3';
 const TOKEN = 'a'.repeat(64);
@@ -87,34 +86,5 @@ describe('LostPartsResource', () => {
     // @ts-expect-error lost part IDs are numbers
     await expect(me.lostParts.remove('')).rejects.toThrow(/id/);
     expect(fetch).not.toHaveBeenCalled();
-  });
-});
-
-describe('UserMinifigsResource', () => {
-  it('lists the minifigs in the user’s sets with filters', async () => {
-    const { me, urls } = setup({ body: usersMinifigs.body });
-
-    const { results } = await me.minifigs.list({ fig_set_num: 'fig-002520', search: 'gunner' });
-
-    expect(results[0]?.minifig.set_num).toMatch(/^fig-/);
-    expect(results[0]?.quantity).toBeGreaterThan(0);
-    expect(urls()).toEqual([`${USER}/minifigs/?fig_set_num=fig-002520&search=gunner`]);
-  });
-
-  it('iterates over every minifig', async () => {
-    const [first, second] = usersMinifigs.body.results;
-    const { me, urls } = setup(
-      { body: page([first], `${USER}/minifigs/?page=2&page_size=1000`) },
-      { body: page([second]) },
-    );
-
-    const all: UserMinifig[] = [];
-    for await (const minifig of me.minifigs.listAll()) all.push(minifig);
-
-    expect(all).toEqual([first, second]);
-    expect(urls()).toEqual([
-      `${USER}/minifigs/?page_size=1000`,
-      `${USER}/minifigs/?page=2&page_size=1000`,
-    ]);
   });
 });
