@@ -2,6 +2,7 @@ import { ENDPOINTS } from '../endpoints';
 import type { CallOptions, HttpClient } from '../http/client';
 import { buildPath, type PathParams } from '../http/url';
 import type { SetBuild, UserProfile } from '../models';
+import { LostPartsResource, UserMinifigsResource } from './user-lost-parts';
 import { PartListsResource } from './user-part-lists';
 import { CollectionPartsResource, UserPartsResource } from './user-parts';
 import { SetListsResource } from './user-set-lists';
@@ -24,6 +25,10 @@ export class UserResource {
   readonly partLists: PartListsResource;
   /** Every part the user owns, including the parts of their sets. Expensive: call sparingly. */
   readonly allParts: CollectionPartsResource;
+  /** Parts the user has lost from their sets */
+  readonly lostParts: LostPartsResource;
+  /** The minifigs in the user's sets */
+  readonly minifigs: UserMinifigsResource;
 
   constructor(http: HttpClient, token: string) {
     if (!token) throw new TypeError('A Rebrickable user token is required');
@@ -37,6 +42,8 @@ export class UserResource {
     this.parts = new UserPartsResource(http, path);
     this.partLists = new PartListsResource(http, path);
     this.allParts = new CollectionPartsResource(http, path);
+    this.lostParts = new LostPartsResource(http, path);
+    this.minifigs = new UserMinifigsResource(http, path);
   }
 
   /**

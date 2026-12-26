@@ -209,6 +209,39 @@ describe.skipIf(!apiKey)('live API', { timeout: 30_000 }, () => {
       expect(all.count).toBeGreaterThan(parts.count);
     });
 
+    it('reads the minifigs in the collection', async () => {
+      const minifigs = await me.minifigs.list();
+
+      expect(minifigs.count).toBeGreaterThan(0);
+      expect(minifigs.results[0]?.minifig.set_num).toMatch(/^fig-/);
+    });
+
+    describe('lost part writes', () => {
+      let lostPartId: number | undefined;
+
+      afterAll(async () => {
+        if (lostPartId !== undefined) await me.lostParts.remove(lostPartId);
+      });
+
+      it('marks a part as lost and removes it again', async () => {
+        const { results } = await rebrickable.sets.parts('8043-1', { page_size: 1 });
+        const invPartId = results[0]?.inv_part_id ?? 0;
+
+        const lost = await me.lostParts.add({ inv_part_id: invPartId, lost_quantity: 2 });
+        lostPartId = lost.lost_part_id;
+        expect(lost).toMatchObject({ lost_quantity: 2, inv_part: { set_num: '8043-1' } });
+
+        await expect(me.lostParts.add({ inv_part_id: invPartId })).rejects.toMatchObject({
+          status: 400,
+        });
+
+        await me.lostParts.remove(lost.lost_part_id);
+        lostPartId = undefined;
+        const remaining = await me.lostParts.list();
+        expect(remaining.results.map((part) => part.lost_part_id)).not.toContain(lost.lost_part_id);
+      });
+    });
+
     describe('part list writes', () => {
       let listId: number | undefined;
 

@@ -1,0 +1,8 @@
+{
+  "request": "/users/:user_token/lost_parts/",
+  "status": 400,
+  "captured": "2026-12-26T04:04:00.899Z",
+  "body": [
+    "Lost Part for Inv Part 169773 already exists. Use PUT/PATCH to update it instead."
+  ]
+}

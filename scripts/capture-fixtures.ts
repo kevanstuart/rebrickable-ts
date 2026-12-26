@@ -101,6 +101,15 @@ const FIXTURE_PARTS = [
   { part_num: '3003', color_id: 15, quantity: 5 },
 ];
 
+/** Fixture name → user request path for lost parts and minifigs */
+const USER_LOST_CAPTURES: Record<string, string> = {
+  'users.lost-parts': '/users/:user_token/lost_parts/',
+  'users.minifigs': '/users/:user_token/minifigs/?page_size=3',
+};
+
+/** The test account keeps one lost part: the first inventory line of this set, from FIXTURE_SETS */
+const FIXTURE_LOST_SET = '75034-1';
+
 /** Set and Part Lists the live tests create; any left behind by a failed run are deleted */
 const LIVE_TEST_LIST_PREFIX = 'live-test-';
 
@@ -433,6 +442,73 @@ if (username && password) {
 
       const deleted = await request(`${tempPartList}/`, 'DELETE');
       check('delete temporary part list', deleted.status, 204);
+    }
+
+    // Lost parts: keep exactly one, the first inventory line of FIXTURE_LOST_SET
+    type InventoryBody = { results: { inv_part_id: number }[] };
+    type LostPartsBody = {
+      results: { lost_part_id: number; lost_quantity: number; inv_part: { inv_part_id: number } }[];
+    };
+    const inventory = (
+      (await request(`/lego/sets/${FIXTURE_LOST_SET}/parts/?page_size=3`)).body as InventoryBody
+    ).results.map((line) => line.inv_part_id);
+    const [keptInvPart, firstWriteInvPart, secondWriteInvPart] = inventory;
+
+    if (
+      keptInvPart === undefined ||
+      firstWriteInvPart === undefined ||
+      secondWriteInvPart === undefined
+    ) {
+      failures.push(`lost parts (${FIXTURE_LOST_SET} has fewer than 3 inventory lines)`);
+    } else {
+      const lostParts = `${user}/lost_parts`;
+      const listLost = async () =>
+        ((await request(`${lostParts}/?page_size=1000`)).body as LostPartsBody).results;
+
+      let keptFound = false;
+      for (const lost of await listLost()) {
+        if (lost.inv_part.inv_part_id === keptInvPart && lost.lost_quantity === 1 && !keptFound) {
+          keptFound = true;
+          continue;
+        }
+        await request(`${lostParts}/${lost.lost_part_id}/`, 'DELETE');
+        console.log(`seed     removed lost part ${lost.lost_part_id}`);
+      }
+      if (!keptFound) {
+        await request(`${lostParts}/`, 'POST', { inv_part_id: keptInvPart, lost_quantity: 1 });
+        console.log(`seed     added lost part for inventory line ${keptInvPart}`);
+      }
+
+      for (const [name, template] of Object.entries(USER_LOST_CAPTURES)) {
+        const path = template.replace('/users/:user_token', user);
+        const { status, body } = await request(path);
+        if (check(name, status, 200)) await saveUser(name, path, status, body);
+      }
+
+      const writes: [name: string, body: Body, status: number][] = [
+        ['users.lost-part.added', { inv_part_id: firstWriteInvPart, lost_quantity: 1 }, 201],
+        [
+          'users.lost-parts.added',
+          [
+            { inv_part_id: firstWriteInvPart, lost_quantity: 1 },
+            { inv_part_id: secondWriteInvPart, lost_quantity: 2 },
+          ],
+          201,
+        ],
+        ['errors.lost-part-exists', { inv_part_id: firstWriteInvPart }, 400],
+      ];
+      for (const [name, body, status] of writes) {
+        const response = await request(`${lostParts}/`, 'POST', body);
+        if (check(name, response.status, status)) {
+          await saveUser(name, `${lostParts}/`, response.status, response.body);
+        }
+      }
+
+      for (const lost of await listLost()) {
+        if (lost.inv_part.inv_part_id !== keptInvPart) {
+          await request(`${lostParts}/${lost.lost_part_id}/`, 'DELETE');
+        }
+      }
     }
   } else {
     failures.push(`login (${login.status}); check REBRICKABLE_USERNAME and REBRICKABLE_PASSWORD`);

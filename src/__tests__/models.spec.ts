@@ -4,11 +4,13 @@ import type {
   AddedUserSet,
   APIResourceList,
   Badge,
+  BatchAddedLostPart,
   BatchAddedUserSet,
   CollectionPart,
   Color,
   Element,
   LegoSet,
+  LostPart,
   Minifig,
   MinifigPart,
   MinifigSet,
@@ -26,6 +28,7 @@ import type {
   SetMinifig,
   SetPart,
   Theme,
+  UserMinifig,
   UserPart,
   UserPartQuantity,
   UserProfile,
@@ -62,6 +65,10 @@ import themesGet from './fixtures/themes.get.json';
 import themesList from './fixtures/themes.list.json';
 import usersAllparts from './fixtures/users.allparts.json';
 import usersBuild from './fixtures/users.build.json';
+import usersLostPartAdded from './fixtures/users.lost-part.added.json';
+import usersLostPartsAdded from './fixtures/users.lost-parts.added.json';
+import usersLostParts from './fixtures/users.lost-parts.json';
+import usersMinifigs from './fixtures/users.minifigs.json';
 import usersPartlistCreated from './fixtures/users.partlist.created.json';
 import usersPartlist from './fixtures/users.partlist.json';
 import usersPartlistUpdated from './fixtures/users.partlist.updated.json';
@@ -224,6 +231,17 @@ describe('models match captured API responses', () => {
       usersPartlistPartAdded.body satisfies AddedUserPart,
       usersPartlistPartsAdded.body satisfies AddedUserPart[],
       usersPartlistPartUpdated.body satisfies UserPartQuantity,
+    ];
+
+    expect(checked).not.toContain(undefined);
+  });
+
+  it('user lost parts and minifigs', () => {
+    const checked: unknown[] = [
+      usersLostParts.body satisfies APIResourceList<LostPart>,
+      usersLostPartAdded.body satisfies LostPart,
+      usersLostPartsAdded.body satisfies BatchAddedLostPart[],
+      usersMinifigs.body satisfies APIResourceList<UserMinifig>,
     ];
 
     expect(checked).not.toContain(undefined);
