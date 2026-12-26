@@ -28,7 +28,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
+          # No registry-url: it writes an .npmrc with _authToken=${NODE_AUTH_TOKEN}, which yarn v1
+          # refuses to read while that variable is unset, and trusted publishing sets no token.
+          # npm uses the public registry by default and gets its OIDC credentials on its own.
           cache: yarn
       - run: yarn install --frozen-lockfile
       - name: Check the tag matches package.json
