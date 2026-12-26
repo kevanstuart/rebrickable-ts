@@ -1,0 +1,45 @@
+{
+  "request": "/users/:user_token/minifigs/?page_size=3",
+  "status": 200,
+  "captured": "2026-12-26T04:03:55.968Z",
+  "body": {
+    "count": 3,
+    "next": null,
+    "previous": null,
+    "results": [
+      {
+        "quantity": 1,
+        "minifig": {
+          "set_num": "fig-002520",
+          "name": "Imperial Gunner, Closed Mouth, Silver Imperial Logo",
+          "num_parts": 4,
+          "set_img_url": "https://cdn.rebrickable.com/media/sets/fig-002520/175444.jpg",
+          "set_url": "https://rebrickable.com/minifigs/fig-002520/imperial-gunner-closed-mouth-silver-imperial-logo/",
+          "last_modified_dt": "2020-07-07T01:02:10.343273Z"
+        }
+      },
+      {
+        "quantity": 2,
+        "minifig": {
+          "set_num": "fig-002681",
+          "name": "Royal Guard, Dark Red Hands, 50231 Cape",
+          "num_parts": 5,
+          "set_img_url": "https://cdn.rebrickable.com/media/sets/fig-002681/59692.jpg",
+          "set_url": "https://rebrickable.com/minifigs/fig-002681/royal-guard-dark-red-hands-50231-cape/",
+          "last_modified_dt": "2026-03-01T16:51:41.631187Z"
+        }
+      },
+      {
+        "quantity": 1,
+        "minifig": {
+          "set_num": "fig-002682",
+          "name": "Imperial Gunner, Open Mouth",
+          "num_parts": 4,
+          "set_img_url": "https://cdn.rebrickable.com/media/sets/fig-002682/175520.jpg",
+          "set_url": "https://rebrickable.com/minifigs/fig-002682/imperial-gunner-open-mouth/",
+          "last_modified_dt": "2020-07-07T01:01:33.400919Z"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "request": "/users/:user_token/lost_parts/",
+  "status": 201,
+  "captured": "2026-12-26T04:03:59.277Z",
+  "body": [
+    {
+      "inv_part_id": 358366,
+      "lost_quantity": 2
+    }
+  ]
+}

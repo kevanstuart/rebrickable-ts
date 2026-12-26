@@ -13,6 +13,7 @@ All notable changes to this package are documented here. The format follows [Kee
 - `me.setLists` with `list`, `listAll`, `get`, `create`, `update` and `delete`, and `me.setLists.sets` for the sets in one list.
 - `me.partLists` with `list`, `listAll`, `get`, `create`, `update` and `delete`, and `me.partLists.parts` for the parts in one list, with optional part details.
 - `me.parts` for the parts in every Part List, and `me.allParts` for every part the user owns, including the parts of their sets.
+- `me.lostParts` with `list`, `listAll`, `add` and `remove`, and `me.minifigs` for the minifigs in the user's sets.
 - `add` methods take one item or an array, sent as a form or as JSON as Rebrickable expects, and type the result to match.
 
 ## [0.1.0] - 2026-10-26

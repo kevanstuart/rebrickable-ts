@@ -53,6 +53,8 @@ After `rebrickable.login()`:
 | `me.partLists` | `list`, `listAll`, `get`, `create`, `update`, `delete` |
 | `me.partLists.parts` | `list`, `get`, `add`, `update`, `remove` |
 | `me.allParts` | `list`, `listAll` |
+| `me.lostParts` | `list`, `listAll`, `add`, `remove` |
+| `me.minifigs` | `list`, `listAll` |
 
 Filters use the API's own parameter names, so the [Rebrickable docs](https://rebrickable.com/api/v3/docs/) apply directly:
 
@@ -131,6 +133,22 @@ const { results } = await me.partLists.parts.list(spares.id, { inc_part_details:
 ```
 
 `me.parts` lists the parts in every Part List. `me.allParts` adds the parts of the user's sets; Rebrickable warns it's expensive to calculate, so call it sparingly. Neither accepts `inc_part_details`: Rebrickable fails those requests, so ask a single Part List for details instead.
+
+### Lost parts and minifigs
+
+A lost part is a line from a set's inventory, identified by its `inv_part_id`. Build matches then count it as missing:
+
+```ts
+const { results } = await rebrickable.sets.parts('75034-1');
+const lost = await me.lostParts.add({ inv_part_id: results[0].inv_part_id, lost_quantity: 1 });
+
+// Found it again
+await me.lostParts.remove(lost.lost_part_id);
+```
+
+Rebrickable doesn't check that the user owns the set the part comes from.
+
+`me.minifigs` lists the minifigs in the user's sets. It's read-only, because Rebrickable works them out from the sets.
 
 ## Errors
 
