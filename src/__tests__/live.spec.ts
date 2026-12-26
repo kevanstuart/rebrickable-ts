@@ -170,53 +170,63 @@ describe.skipIf(!apiKey)('live API', { timeout: 30_000 }, () => {
       me = await rebrickable.login(username ?? '', password ?? '');
     });
 
-    it('rejects wrong credentials', async () => {
-      await expect(rebrickable.login(username ?? '', 'not-the-password')).rejects.toMatchObject({
-        status: 403,
+    describe('login', () => {
+      it('rejects wrong credentials', async () => {
+        await expect(rebrickable.login(username ?? '', 'not-the-password')).rejects.toMatchObject({
+          status: 403,
+        });
+      });
+
+      it('reuses a saved token', async () => {
+        const profile = await rebrickable.user(me.token).profile();
+
+        expect(profile.username).toBe(username);
       });
     });
 
-    it('gets the profile', async () => {
-      const profile = await me.profile();
+    describe('profile and build', () => {
+      it('gets the profile', async () => {
+        const profile = await me.profile();
 
-      expect(profile).toMatchObject({ username, lego: { total_sets: expect.any(Number) } });
+        expect(profile).toMatchObject({ username, lego: { total_sets: expect.any(Number) } });
+      });
+
+      it('gets the build match for a set', async () => {
+        const build = await me.build('75034-1');
+
+        expect(build).toMatchObject({ total_parts: expect.any(Number), build_options: {} });
+      });
     });
 
-    it('gets the build match for a set', async () => {
-      const build = await me.build('75034-1');
+    describe('sets', () => {
+      it('reads the sets in the collection', async () => {
+        const sets = await me.sets.list({ search: 'death star' });
 
-      expect(build).toMatchObject({ total_parts: expect.any(Number), build_options: {} });
+        expect(sets.results.map(({ set }) => set.set_num)).toContain('75034-1');
+        await expect(me.sets.get('8043-1')).resolves.toMatchObject({ quantity: 1 });
+      });
     });
 
-    it('reuses a saved token', async () => {
-      const profile = await rebrickable.user(me.token).profile();
+    describe('parts', () => {
+      it('reads the parts in the collection', async () => {
+        const parts = await me.parts.list({ part_num: '3001' });
+        expect(parts.results[0]).toMatchObject({ part: { part_num: '3001' }, color: { id: 4 } });
 
-      expect(profile.username).toBe(username);
+        const all = await me.allParts.list({ page_size: 5 });
+        expect(all.count).toBeGreaterThan(parts.count);
+      });
     });
 
-    it('reads the sets in the collection', async () => {
-      const sets = await me.sets.list({ search: 'death star' });
+    describe('minifigs', () => {
+      it('reads the minifigs in the collection', async () => {
+        const minifigs = await me.minifigs.list();
 
-      expect(sets.results.map(({ set }) => set.set_num)).toContain('75034-1');
-      await expect(me.sets.get('8043-1')).resolves.toMatchObject({ quantity: 1 });
+        expect(minifigs.count).toBeGreaterThan(0);
+        expect(minifigs.results[0]?.minifig.set_num).toMatch(/^fig-/);
+      });
     });
 
-    it('reads the parts in the collection', async () => {
-      const parts = await me.parts.list({ part_num: '3001' });
-      expect(parts.results[0]).toMatchObject({ part: { part_num: '3001' }, color: { id: 4 } });
-
-      const all = await me.allParts.list({ page_size: 5 });
-      expect(all.count).toBeGreaterThan(parts.count);
-    });
-
-    it('reads the minifigs in the collection', async () => {
-      const minifigs = await me.minifigs.list();
-
-      expect(minifigs.count).toBeGreaterThan(0);
-      expect(minifigs.results[0]?.minifig.set_num).toMatch(/^fig-/);
-    });
-
-    describe('lost part writes', () => {
+    describe('lost parts', () => {
       let lostPartId: number | undefined;
 
       afterAll(async () => {
@@ -242,7 +252,7 @@ describe.skipIf(!apiKey)('live API', { timeout: 30_000 }, () => {
       });
     });
 
-    describe('part list writes', () => {
+    describe('part lists', () => {
       let listId: number | undefined;
 
       afterAll(async () => {
@@ -283,7 +293,7 @@ describe.skipIf(!apiKey)('live API', { timeout: 30_000 }, () => {
      * failed run is deleted by the next `yarn fixtures`, as its name starts
      * with "live-test-".
      */
-    describe('set list writes', () => {
+    describe('set lists', () => {
       let listId: number | undefined;
 
       afterAll(async () => {
