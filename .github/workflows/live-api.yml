@@ -1,7 +1,9 @@
 name: Live API
 
 # Checks the client against the real Rebrickable API, to catch API changes.
-# Needs the repository secret REBRICKABLE_API_KEY. Never runs on pull requests.
+# Needs the repository secrets REBRICKABLE_API_KEY, and REBRICKABLE_USERNAME and
+# REBRICKABLE_PASSWORD for the throwaway test account. Never runs on pull requests,
+# so the secrets never reach code from a fork.
 on:
   schedule:
     - cron: '0 6 * * 1' # Mondays 06:00 UTC
@@ -19,14 +21,20 @@ jobs:
     runs-on: ubuntu-latest
     env:
       REBRICKABLE_API_KEY: ${{ secrets.REBRICKABLE_API_KEY }}
+      REBRICKABLE_USERNAME: ${{ secrets.REBRICKABLE_USERNAME }}
+      REBRICKABLE_PASSWORD: ${{ secrets.REBRICKABLE_PASSWORD }}
     steps:
-      - name: Require the API key secret
-        # Without it the live tests would skip and the run would pass while testing nothing
+      - name: Require the secrets
+        # Without them the live tests would skip and the run would pass while testing nothing
         run: |
-          if [ -z "$REBRICKABLE_API_KEY" ]; then
-            echo "::error::Add the REBRICKABLE_API_KEY repository secret to run live API checks."
-            exit 1
-          fi
+          missing=0
+          for name in REBRICKABLE_API_KEY REBRICKABLE_USERNAME REBRICKABLE_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Add the $name repository secret to run live API checks."
+              missing=1
+            fi
+          done
+          exit $missing
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:

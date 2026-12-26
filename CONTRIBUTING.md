@@ -89,7 +89,7 @@ Copy `src/resources/colors.ts` as the template, then:
 ## Workflow
 
 - **Branch per change** from an up-to-date `main` (`feature/<name>`, `chore/<name>`, `docs/<name>`), merged through a pull request.
-- **CI** (`.github/workflows/ci.yml`) runs `yarn verify` on Node 22 and 24 and the Node 18 smoke test on every pull request. A separate weekly workflow (`live-api.yml`) re-captures fixtures and runs the live tests, using the `REBRICKABLE_API_KEY` repository secret.
+- **CI** (`.github/workflows/ci.yml`) runs `yarn verify` on Node 22 and 24 and the Node 18 smoke test on every pull request. A separate weekly workflow (`live-api.yml`) re-captures fixtures and runs the live tests, using the `REBRICKABLE_API_KEY`, `REBRICKABLE_USERNAME` and `REBRICKABLE_PASSWORD` repository secrets. It writes to the test account too, so avoid running `yarn fixtures` or the live tests locally on Monday mornings around 06:00 UTC, when the workflow runs.
 - **Changes users will notice** get an entry in `CHANGELOG.md`.
 - **Commit messages** use a lowercase, past-tense Conventional Commits summary, followed by one-sentence bullets:
 
