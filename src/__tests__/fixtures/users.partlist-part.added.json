@@ -1,0 +1,10 @@
+{
+  "request": "/users/:user_token/partlists/1185133/parts/",
+  "status": 201,
+  "captured": "2026-12-25T19:40:37.296Z",
+  "body": {
+    "part_num": "3001",
+    "quantity": 10,
+    "color_id": 4
+  }
+}

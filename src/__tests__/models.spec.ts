@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type {
+  AddedUserPart,
   AddedUserSet,
   APIResourceList,
   Badge,
   BatchAddedUserSet,
+  CollectionPart,
   Color,
   Element,
   LegoSet,
@@ -15,6 +17,7 @@ import type {
   PartColor,
   PartColorDetails,
   PartDetails,
+  PartList,
   SetAlternate,
   SetBuild,
   SetInventoryItem,
@@ -23,6 +26,8 @@ import type {
   SetMinifig,
   SetPart,
   Theme,
+  UserPart,
+  UserPartQuantity,
   UserProfile,
   UserSet,
   UserSetQuantity,
@@ -55,7 +60,19 @@ import setsParts from './fixtures/sets.parts.json';
 import setsSubsets from './fixtures/sets.subsets.json';
 import themesGet from './fixtures/themes.get.json';
 import themesList from './fixtures/themes.list.json';
+import usersAllparts from './fixtures/users.allparts.json';
 import usersBuild from './fixtures/users.build.json';
+import usersPartlistCreated from './fixtures/users.partlist.created.json';
+import usersPartlist from './fixtures/users.partlist.json';
+import usersPartlistUpdated from './fixtures/users.partlist.updated.json';
+import usersPartlistPartAdded from './fixtures/users.partlist-part.added.json';
+import usersPartlistPart from './fixtures/users.partlist-part.json';
+import usersPartlistPartUpdated from './fixtures/users.partlist-part.updated.json';
+import usersPartlistPartsAdded from './fixtures/users.partlist-parts.added.json';
+import usersPartlistPartsDetails from './fixtures/users.partlist-parts.details.json';
+import usersPartlistParts from './fixtures/users.partlist-parts.json';
+import usersPartlists from './fixtures/users.partlists.json';
+import usersParts from './fixtures/users.parts.json';
 import usersProfile from './fixtures/users.profile.json';
 import usersSet from './fixtures/users.set.json';
 import usersSetUpdated from './fixtures/users.set.updated.json';
@@ -188,6 +205,25 @@ describe('models match captured API responses', () => {
       usersSetlistSetAdded.body satisfies AddedUserSet,
       usersSetlistSetsAdded.body satisfies BatchAddedUserSet[],
       usersSetlistSetUpdated.body satisfies SetListSetUpdate,
+    ];
+
+    expect(checked).not.toContain(undefined);
+  });
+
+  it('user parts and part lists', () => {
+    const checked: unknown[] = [
+      usersParts.body satisfies APIResourceList<UserPart>,
+      usersAllparts.body satisfies APIResourceList<CollectionPart>,
+      usersPartlists.body satisfies APIResourceList<PartList>,
+      usersPartlist.body satisfies PartList,
+      usersPartlistCreated.body satisfies PartList,
+      usersPartlistUpdated.body satisfies PartList,
+      usersPartlistParts.body satisfies APIResourceList<UserPart>,
+      usersPartlistPartsDetails.body satisfies APIResourceList<UserPart<PartDetails>>,
+      usersPartlistPart.body satisfies UserPart,
+      usersPartlistPartAdded.body satisfies AddedUserPart,
+      usersPartlistPartsAdded.body satisfies AddedUserPart[],
+      usersPartlistPartUpdated.body satisfies UserPartQuantity,
     ];
 
     expect(checked).not.toContain(undefined);

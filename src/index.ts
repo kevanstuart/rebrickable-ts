@@ -12,5 +12,7 @@ export type { PartsResource } from './resources/parts';
 export type { SetsResource } from './resources/sets';
 export type { ThemesResource } from './resources/themes';
 export type { UserResource } from './resources/user';
+export type { PartListPartsResource, PartListsResource } from './resources/user-part-lists';
+export type { CollectionPartsResource, UserPartsResource } from './resources/user-parts';
 export type { SetListSetsResource, SetListsResource } from './resources/user-set-lists';
 export type { UserSetsResource } from './resources/user-sets';

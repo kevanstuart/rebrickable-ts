@@ -67,7 +67,7 @@ describe('UserResource', () => {
     const me = rebrickable.user(TOKEN);
 
     expect(JSON.stringify(me)).not.toContain(TOKEN);
-    expect(Object.keys(me)).toEqual(['sets', 'setLists']);
+    expect(Object.keys(me)).toEqual(['sets', 'setLists', 'parts', 'partLists', 'allParts']);
   });
 
   it('gets the profile', async () => {

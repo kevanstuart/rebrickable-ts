@@ -1,0 +1,286 @@
+{
+  "request": "/users/:user_token/allparts/?page_size=3",
+  "status": 200,
+  "captured": "2026-12-25T19:40:31.784Z",
+  "body": {
+    "count": 218,
+    "next": "https://rebrickable.com/api/v3/users/:user_token/allparts/?page=2&page_size=3",
+    "previous": null,
+    "results": [
+      {
+        "quantity": 2,
+        "part": {
+          "part_num": "87580",
+          "name": "Plate Special 2 x 2 with Groove and Center Stud (Jumper)",
+          "part_cat_id": 9,
+          "part_url": "https://rebrickable.com/parts/87580/plate-special-2-x-2-with-groove-and-center-stud-jumper/",
+          "part_img_url": "https://cdn.rebrickable.com/media/parts/elements/4565322.jpg",
+          "external_ids": {
+            "BrickLink": [
+              "87580"
+            ],
+            "BrickOwl": [
+              "374469"
+            ],
+            "Brickset": [
+              "23893",
+              "87580",
+              "92569"
+            ],
+            "LDraw": [
+              "87580"
+            ],
+            "LEGO": [
+              "23893",
+              "87580",
+              "92569"
+            ]
+          }
+        },
+        "color": {
+          "id": 25,
+          "name": "Orange",
+          "rgb": "FE8A18",
+          "is_trans": null,
+          "external_ids": {
+            "BrickLink": {
+              "ext_ids": [
+                4
+              ],
+              "ext_descrs": [
+                [
+                  "Orange"
+                ]
+              ]
+            },
+            "BrickOwl": {
+              "ext_ids": [
+                80
+              ],
+              "ext_descrs": [
+                [
+                  "Orange"
+                ]
+              ]
+            },
+            "LEGO": {
+              "ext_ids": [
+                106
+              ],
+              "ext_descrs": [
+                [
+                  "Bright orange",
+                  "BR.ORANGE"
+                ]
+              ]
+            },
+            "Peeron": {
+              "ext_ids": [
+                null
+              ],
+              "ext_descrs": [
+                [
+                  "orange"
+                ]
+              ]
+            },
+            "LDraw": {
+              "ext_ids": [
+                25
+              ],
+              "ext_descrs": [
+                [
+                  "Orange"
+                ]
+              ]
+            }
+          }
+        }
+      },
+      {
+        "quantity": 1,
+        "part": {
+          "part_num": "32030",
+          "name": "Technic Digger Bucket 10 x 18",
+          "part_cat_id": 26,
+          "part_url": "https://rebrickable.com/parts/32030/technic-digger-bucket-10-x-18/",
+          "part_img_url": "https://cdn.rebrickable.com/media/parts/elements/4199362.jpg",
+          "external_ids": {
+            "BrickLink": [
+              "32030"
+            ],
+            "BrickOwl": [
+              "944036"
+            ],
+            "Brickset": [
+              "32030"
+            ],
+            "LDraw": [
+              "32030"
+            ],
+            "LEGO": [
+              "32030"
+            ]
+          }
+        },
+        "color": {
+          "id": 0,
+          "name": "Black",
+          "rgb": "05131D",
+          "is_trans": null,
+          "external_ids": {
+            "BrickLink": {
+              "ext_ids": [
+                11
+              ],
+              "ext_descrs": [
+                [
+                  "Black"
+                ]
+              ]
+            },
+            "BrickOwl": {
+              "ext_ids": [
+                38
+              ],
+              "ext_descrs": [
+                [
+                  "Black"
+                ]
+              ]
+            },
+            "LEGO": {
+              "ext_ids": [
+                26,
+                342
+              ],
+              "ext_descrs": [
+                [
+                  "Black",
+                  "BLACK"
+                ],
+                [
+                  "CONDUCT. BLACK"
+                ]
+              ]
+            },
+            "Peeron": {
+              "ext_ids": [
+                null
+              ],
+              "ext_descrs": [
+                [
+                  "black"
+                ]
+              ]
+            },
+            "LDraw": {
+              "ext_ids": [
+                0,
+                256
+              ],
+              "ext_descrs": [
+                [
+                  "Black"
+                ],
+                [
+                  "Rubber_Black"
+                ]
+              ]
+            }
+          }
+        }
+      },
+      {
+        "quantity": 15,
+        "part": {
+          "part_num": "59443",
+          "name": "Technic Axle Connector Smooth [with x Hole + Orientation]",
+          "part_cat_id": 12,
+          "part_url": "https://rebrickable.com/parts/59443/technic-axle-connector-smooth-with-x-hole-orientation/",
+          "part_img_url": "https://cdn.rebrickable.com/media/parts/elements/4512363.jpg",
+          "external_ids": {
+            "BrickLink": [
+              "6538c"
+            ],
+            "BrickOwl": [
+              "213792"
+            ],
+            "Brickset": [
+              "59443"
+            ],
+            "LDraw": [
+              "59443"
+            ],
+            "LEGO": [
+              "59443"
+            ],
+            "Peeron": [
+              "6538c"
+            ]
+          }
+        },
+        "color": {
+          "id": 14,
+          "name": "Yellow",
+          "rgb": "F2CD37",
+          "is_trans": null,
+          "external_ids": {
+            "BrickLink": {
+              "ext_ids": [
+                3
+              ],
+              "ext_descrs": [
+                [
+                  "Yellow"
+                ]
+              ]
+            },
+            "BrickOwl": {
+              "ext_ids": [
+                93
+              ],
+              "ext_descrs": [
+                [
+                  "Yellow"
+                ]
+              ]
+            },
+            "Peeron": {
+              "ext_ids": [
+                null
+              ],
+              "ext_descrs": [
+                [
+                  "yellow"
+                ]
+              ]
+            },
+            "LDraw": {
+              "ext_ids": [
+                14
+              ],
+              "ext_descrs": [
+                [
+                  "Yellow"
+                ]
+              ]
+            },
+            "LEGO": {
+              "ext_ids": [
+                24
+              ],
+              "ext_descrs": [
+                [
+                  "Bright yellow",
+                  "BR.YEL",
+                  "BRIGHT YELLOW, VERSION 2"
+                ]
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

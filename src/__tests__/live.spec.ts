@@ -201,6 +201,50 @@ describe.skipIf(!apiKey)('live API', { timeout: 30_000 }, () => {
       await expect(me.sets.get('8043-1')).resolves.toMatchObject({ quantity: 1 });
     });
 
+    it('reads the parts in the collection', async () => {
+      const parts = await me.parts.list({ part_num: '3001' });
+      expect(parts.results[0]).toMatchObject({ part: { part_num: '3001' }, color: { id: 4 } });
+
+      const all = await me.allParts.list({ page_size: 5 });
+      expect(all.count).toBeGreaterThan(parts.count);
+    });
+
+    describe('part list writes', () => {
+      let listId: number | undefined;
+
+      afterAll(async () => {
+        if (listId !== undefined) await me.partLists.delete(listId);
+      });
+
+      it('creates, fills, updates and deletes a part list', async () => {
+        const list = await me.partLists.create({ name: `live-test-${Date.now()}` });
+        listId = list.id;
+        expect(list).toMatchObject({ num_parts: 0 });
+
+        await expect(
+          me.partLists.parts.add(list.id, { part_num: '3001', color_id: 4, quantity: 10 }),
+        ).resolves.toEqual({ part_num: '3001', color_id: 4, quantity: 10 });
+        const batch = await me.partLists.parts.add(list.id, [
+          { part_num: '3001', color_id: 4, quantity: 5 },
+          { part_num: '3002', color_id: 0, quantity: 2 },
+        ]);
+        expect(batch.map((part) => part.part_num)).toEqual(['3002']);
+
+        await expect(
+          me.partLists.parts.update(list.id, '3001', 4, { quantity: 7 }),
+        ).resolves.toEqual({ quantity: 7 });
+        await me.partLists.parts.remove(list.id, '3002', 0);
+
+        const { results } = await me.partLists.parts.list(list.id, { inc_part_details: true });
+        expect(results).toHaveLength(1);
+        expect(results[0]).toMatchObject({ quantity: 7, part: { year_from: expect.any(Number) } });
+
+        await me.partLists.delete(list.id);
+        listId = undefined;
+        await expect(me.partLists.get(list.id)).rejects.toMatchObject({ status: 404 });
+      });
+    });
+
     /**
      * Works on its own Set List, deleted at the end. A list left behind by a
      * failed run is deleted by the next `yarn fixtures`, as its name starts

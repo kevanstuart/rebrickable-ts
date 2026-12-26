@@ -49,6 +49,10 @@ After `rebrickable.login()`:
 | `me.sets` | `list`, `listAll`, `get`, `add`, `update`, `remove`, `sync` |
 | `me.setLists` | `list`, `listAll`, `get`, `create`, `update`, `delete` |
 | `me.setLists.sets` | `list`, `get`, `add`, `update`, `remove` |
+| `me.parts` | `list`, `listAll` |
+| `me.partLists` | `list`, `listAll`, `get`, `create`, `update`, `delete` |
+| `me.partLists.parts` | `list`, `get`, `add`, `update`, `remove` |
+| `me.allParts` | `list`, `listAll` |
 
 Filters use the API's own parameter names, so the [Rebrickable docs](https://rebrickable.com/api/v3/docs/) apply directly:
 
@@ -113,6 +117,20 @@ await me.setLists.sets.update(wishlist.id, '10270-1', { quantity: 1 });
 Adding one set rejects if it can't be added. Adding several resolves with only the sets that were added; sets already there are skipped.
 
 `me.sets.sync(sets)` **replaces the whole collection**: any set not in the list is removed. It needs a Default Set List for Imports in the user's Rebrickable settings.
+
+### Parts and Part Lists
+
+Part Lists hold loose parts, identified by part number and color:
+
+```ts
+const spares = await me.partLists.create({ name: 'Spares' });
+await me.partLists.parts.add(spares.id, { part_num: '3001', color_id: 4, quantity: 10 });
+await me.partLists.parts.update(spares.id, '3001', 4, { quantity: 7 });
+
+const { results } = await me.partLists.parts.list(spares.id, { inc_part_details: true });
+```
+
+`me.parts` lists the parts in every Part List. `me.allParts` adds the parts of the user's sets; Rebrickable warns it's expensive to calculate, so call it sparingly. Neither accepts `inc_part_details`: Rebrickable fails those requests, so ask a single Part List for details instead.
 
 ## Errors
 

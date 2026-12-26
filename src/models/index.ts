@@ -8,4 +8,5 @@ export * from './PartCategory';
 export * from './Set';
 export * from './Theme';
 export * from './User';
+export * from './UserPart';
 export * from './UserSet';

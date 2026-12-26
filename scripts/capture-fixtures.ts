@@ -81,7 +81,27 @@ const FIXTURE_SETS = [
   { set_num: '30386-1', quantity: 2 },
 ];
 
-/** Set Lists the live tests create; any left behind by a failed run are deleted */
+/** Fixture name → user part request path, captured from the "Fixtures" Part List */
+const USER_PART_CAPTURES: Record<string, string> = {
+  'users.partlists': '/users/:user_token/partlists/',
+  'users.partlist': '/users/:user_token/partlists/:list_id/',
+  'users.partlist-parts': '/users/:user_token/partlists/:list_id/parts/?page_size=3',
+  'users.partlist-parts.details':
+    '/users/:user_token/partlists/:list_id/parts/?page_size=1&inc_part_details=1',
+  'users.partlist-part': '/users/:user_token/partlists/:list_id/parts/3001/4/',
+  'users.parts': '/users/:user_token/parts/?page_size=3',
+  // users/parts with inc_part_details always fails with a 502, so it isn't captured
+  'users.allparts': '/users/:user_token/allparts/?page_size=3',
+};
+
+/** The test account's "Fixtures" Part List is kept holding exactly these parts */
+const FIXTURE_PARTS = [
+  { part_num: '3001', color_id: 4, quantity: 10 },
+  { part_num: '3002', color_id: 1, quantity: 20 },
+  { part_num: '3003', color_id: 15, quantity: 5 },
+];
+
+/** Set and Part Lists the live tests create; any left behind by a failed run are deleted */
 const LIVE_TEST_LIST_PREFIX = 'live-test-';
 
 /** Personal fields replaced before saving, with reserved example values */
@@ -295,6 +315,124 @@ if (username && password) {
     const updated = await request(setUpdate, 'PUT', { quantity: 1 });
     if (check('users.set.updated', updated.status, 200)) {
       await saveUser('users.set.updated', setUpdate, updated.status, updated.body);
+    }
+
+    // Part lists: seed a "Fixtures" Part List holding exactly FIXTURE_PARTS
+    type PartListsBody = { results: { id: number; name: string }[] };
+    type ListPartsBody = {
+      results: { quantity: number; part: { part_num: string }; color: { id: number } }[];
+    };
+    const partLists = ((await request(`${user}/partlists/?page_size=1000`)).body as PartListsBody)
+      .results;
+
+    for (const stray of partLists.filter((l) => l.name.startsWith(LIVE_TEST_LIST_PREFIX))) {
+      await request(`${user}/partlists/${stray.id}/`, 'DELETE');
+      console.log(`seed     deleted leftover part list ${stray.name}`);
+    }
+
+    let partListId = partLists.find((l) => l.name === FIXTURE_LIST)?.id;
+    if (partListId === undefined) {
+      const created = await request(`${user}/partlists/`, 'POST', { name: FIXTURE_LIST });
+      partListId = (created.body as { id: number }).id;
+      console.log(`seed     created part list ${FIXTURE_LIST}`);
+    }
+    const partList = `${user}/partlists/${partListId}`;
+    const samePart = (
+      a: { part_num: string; color_id: number },
+      partNum: string,
+      colorId: number,
+    ) => a.part_num === partNum && a.color_id === colorId;
+
+    const currentParts = (
+      (await request(`${partList}/parts/?page_size=1000`)).body as ListPartsBody
+    ).results;
+    for (const { part, color, quantity } of currentParts) {
+      const detail = `${partList}/parts/${part.part_num}/${color.id}/`;
+      const wanted = FIXTURE_PARTS.find((p) => samePart(p, part.part_num, color.id));
+      if (!wanted) {
+        await request(detail, 'DELETE');
+        console.log(`seed     removed part ${part.part_num}/${color.id}`);
+      } else if (wanted.quantity !== quantity) {
+        await request(detail, 'PUT', { quantity: wanted.quantity });
+        console.log(
+          `seed     set part ${part.part_num}/${color.id} quantity to ${wanted.quantity}`,
+        );
+      }
+    }
+    const missingParts = FIXTURE_PARTS.filter(
+      (wanted) =>
+        !currentParts.some(({ part, color }) => samePart(wanted, part.part_num, color.id)),
+    );
+    if (missingParts.length > 0) {
+      await request(`${partList}/parts/`, 'POST', missingParts);
+      console.log(`seed     added parts ${missingParts.map((p) => p.part_num).join(', ')}`);
+    }
+
+    for (const [name, template] of Object.entries(USER_PART_CAPTURES)) {
+      const path = template
+        .replace('/users/:user_token', user)
+        .replace(':list_id', String(partListId));
+      const { status, body } = await request(path);
+      if (check(name, status, 200)) await saveUser(name, path, status, body);
+    }
+
+    const tempParts = await request(`${user}/partlists/`, 'POST', {
+      name: `${LIVE_TEST_LIST_PREFIX}fixtures`,
+    });
+    const tempPartsId = (tempParts.body as { id?: number } | null)?.id;
+    if (check('users.partlist.created', tempParts.status, 201) && tempPartsId !== undefined) {
+      await saveUser('users.partlist.created', `${user}/partlists/`, 201, tempParts.body);
+      const tempPartList = `${user}/partlists/${tempPartsId}`;
+
+      const writes: [name: string, path: string, method: string, body: Body, status: number][] = [
+        [
+          'users.partlist.updated',
+          `${tempPartList}/`,
+          'PATCH',
+          { name: `${LIVE_TEST_LIST_PREFIX}renamed` },
+          200,
+        ],
+        [
+          'users.partlist-part.added',
+          `${tempPartList}/parts/`,
+          'POST',
+          { part_num: '3001', color_id: 4, quantity: 10 },
+          201,
+        ],
+        [
+          'users.partlist-parts.added',
+          `${tempPartList}/parts/`,
+          'POST',
+          [
+            { part_num: '3001', color_id: 4, quantity: 5 },
+            { part_num: '3002', color_id: 1, quantity: 20 },
+          ],
+          201,
+        ],
+        [
+          'users.partlist-part.updated',
+          `${tempPartList}/parts/3001/4/`,
+          'PUT',
+          { quantity: 7 },
+          200,
+        ],
+        [
+          'errors.part-already-in-list',
+          `${tempPartList}/parts/`,
+          'POST',
+          { part_num: '3001', color_id: 4, quantity: 1 },
+          400,
+        ],
+      ];
+      for (const [name, path, method, body, status] of writes) {
+        const response = await request(path, method, body);
+        if (check(name, response.status, status)) {
+          await saveUser(name, path, response.status, response.body);
+        }
+      }
+
+      const deleted = await request(`${tempPartList}/`, 'DELETE');
+      check('delete temporary part list', deleted.status, 204);
     }
   } else {
     failures.push(`login (${login.status}); check REBRICKABLE_USERNAME and REBRICKABLE_PASSWORD`);
