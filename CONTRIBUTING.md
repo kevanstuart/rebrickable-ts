@@ -21,6 +21,7 @@ When to run what (all scripts are in `package.json`):
 - **`yarn verify`**: typecheck, Biome and all tests. A change is ready when this is green. With a key in `.env`, it includes the live tests.
 - **`yarn fixtures`**: re-captures real API responses into `src/__tests__/fixtures/`. Run it when adding an endpoint or checking whether the API has changed.
 - **`yarn build`**: produces ESM, CommonJS and type definitions in `dist/`.
+- **`yarn check:dist`**: after a build, smoke-tests `dist/` and runs `publint` on the package as npm would pack it. Run it when changing `package.json`, `tsup.config.ts` or the exports.
 
 ## Architecture
 
@@ -90,8 +91,13 @@ Copy `src/resources/colors.ts` as the template, then:
 ## Workflow
 
 - **Branch per change** from an up-to-date `main` (`feature/<name>`, `chore/<name>`, `docs/<name>`), merged through a pull request.
-- **CI** (`.github/workflows/ci.yml`) runs `yarn verify` on Node 22 and 24 and the Node 18 smoke test on every pull request. A separate weekly workflow (`live-api.yml`) re-captures fixtures and runs the live tests, using the `REBRICKABLE_API_KEY`, `REBRICKABLE_USERNAME` and `REBRICKABLE_PASSWORD` repository secrets. It writes to the test account too, so avoid running `yarn fixtures` or the live tests locally on Monday mornings around 06:00 UTC, when the workflow runs.
+- **CI** (`.github/workflows/ci.yml`) runs `yarn verify`, the build and `yarn check:dist` on Node 22 and 24, and the Node 18 smoke test, on every pull request. A separate weekly workflow (`live-api.yml`) re-captures fixtures and runs the live tests, using the `REBRICKABLE_API_KEY`, `REBRICKABLE_USERNAME` and `REBRICKABLE_PASSWORD` repository secrets. It writes to the test account too, so avoid running `yarn fixtures` or the live tests locally on Monday mornings around 06:00 UTC, when the workflow runs.
 - **Changes users will notice** get an entry in `CHANGELOG.md`.
+- **Releasing:**
+  1. A `chore/release-<version>` branch bumps `version` in `package.json` and turns `[Unreleased]` in `CHANGELOG.md` into the dated version, with its compare link.
+  2. After it merges, the owner tags `main` with `v<version>` and pushes the tag.
+  3. `.github/workflows/publish.yml` checks the tag matches `package.json`, runs `yarn verify`, the build and `yarn check:dist`, and publishes through npm trusted publishing, with provenance and no npm token.
+  4. The trusted publisher has no `publish` permission, so the run only **stages** the version with `npm stage publish`. The owner approves it on npmjs.com, or with `npm stage approve <stage-id>`, using their own login and 2FA. Never grant that permission to skip the approval.
 - **Commit messages** use a lowercase, past-tense Conventional Commits summary, followed by one-sentence bullets:
 
   ```

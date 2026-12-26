@@ -1,0 +1,44 @@
+name: Publish
+
+# Publishes to npm when a version tag (v1.2.3) is pushed. Uses npm trusted publishing: no npm
+# token is stored, and npm adds provenance automatically. The trusted publisher is configured on
+# npmjs.com for this repository and this workflow file, without the publish permission, so this
+# only stages the version: the owner approves it on npmjs.com before it goes live.
+#
+# No repository secrets are passed in, so the live tests skip and a release never calls the
+# Rebrickable API.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - name: Check the tag matches package.json
+        run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+      # Explicit, in case npm stage doesn't run the prepublishOnly script.
+      - run: yarn verify
+      - run: yarn build
+      - run: yarn check:dist
+      # npm stage arrived in npm 11; pin the version this was tested with.
+      - run: npm install --global npm@11.19.0
+      # Stages the version (a plain npm publish is refused with "OIDC permission denied"). The
+      # owner approves it on npmjs.com, or with `npm stage approve <stage-id>`.
+      - run: npm stage publish .

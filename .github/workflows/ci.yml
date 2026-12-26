@@ -30,6 +30,8 @@ jobs:
       # Typecheck, Biome and unit tests; live tests skip without an API key
       - run: yarn verify
       - run: yarn build
+      # Smoke test and publint on the built package
+      - run: yarn check:dist
 
   node18:
     # Vitest can't run on Node 18, so build on 24 and smoke-test the output on 18
