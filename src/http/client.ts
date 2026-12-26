@@ -1,3 +1,4 @@
+import { ENDPOINTS } from '../endpoints';
 import type { APIResourceList } from '../models';
 import { extractDetail, RebrickableError } from './errors';
 import { appendQuery, encodeForm, type QueryParams } from './url';
@@ -28,7 +29,9 @@ export interface ClientOptions {
    */
   minRequestInterval?: number;
   /**
-   * How many times to retry a request after a 429 (throttled) response.
+   * How many times to retry a request after a 429 (throttled) response,
+   * a whole number from 0. When the retries run out, the request rejects with
+   * a `RebrickableError` whose `status` is 429 and `retries` is this limit.
    * @defaultValue 3
    */
   maxRetries?: number;
@@ -94,6 +97,11 @@ export class HttpClient {
     this.#fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
     this.#minRequestInterval = options.minRequestInterval ?? 1000;
     this.#maxRetries = options.maxRetries ?? 3;
+    if (!Number.isInteger(this.#maxRetries) || this.#maxRetries < 0) {
+      throw new RangeError(
+        `maxRetries must be a whole number from 0, got ${String(options.maxRetries)}`,
+      );
+    }
   }
 
   async get<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -159,8 +167,13 @@ export class HttpClient {
   }
 
   /**
-   * Sends the request, retrying after a 429. Retrying a write is safe because
-   * Rebrickable rejects a throttled request before acting on it.
+   * Sends the request, retrying after a 429 up to `maxRetries` times.
+   *
+   * Retrying a write is safe because a 429 means the request was never acted
+   * on. Rebrickable runs on Django REST Framework, which checks rate limits
+   * before the request handler runs, and a 429 from Cloudflare never reaches
+   * Rebrickable at all. PUT, PATCH and DELETE could be repeated safely anyway,
+   * so only POST relies on this.
    */
   async #request<T>(method: string, url: URL, signal?: AbortSignal, payload?: Payload): Promise<T> {
     const headers: Record<string, string> = {
@@ -189,7 +202,8 @@ export class HttpClient {
         continue;
       }
 
-      throw new RebrickableError(response.status, redactUserToken(url), body);
+      const retries = response.status === 429 ? attempt : 0;
+      throw new RebrickableError(response.status, redactUserToken(url), body, retries);
     }
   }
 
@@ -227,14 +241,24 @@ const assertValidQuery = (query: QueryParams): void => {
 };
 
 /**
+ * The first segment after `/users/` in the user endpoints that carry no token,
+ * e.g. `badges` and `_token`. Built from `ENDPOINTS` so a new endpoint is
+ * covered without editing this list.
+ */
+const PUBLIC_USER_SEGMENTS: ReadonlySet<string> = new Set(
+  Object.values(ENDPOINTS.USERS)
+    .filter((path) => !path.includes(':user_token'))
+    .map((path) => path.split('/')[2] ?? ''),
+);
+
+/**
  * User paths carry the user token, which works like a password, so it is
  * replaced in the URL an error reports.
  */
 const redactUserToken = (url: URL): string => {
   const redacted = new URL(url);
-  redacted.pathname = redacted.pathname.replace(
-    /\/users\/(?!_token\/|badges\/)[^/]+\//,
-    '/users/:user_token/',
+  redacted.pathname = redacted.pathname.replace(/\/users\/([^/]+)\//, (match, segment) =>
+    PUBLIC_USER_SEGMENTS.has(segment) ? match : '/users/:user_token/',
   );
   return redacted.toString();
 };

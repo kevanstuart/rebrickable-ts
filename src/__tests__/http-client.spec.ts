@@ -46,6 +46,30 @@ describe('HttpClient', () => {
       status: 404,
       detail: 'Not found.',
       url: `${BASE}/lego/sets/111-111/`,
+      retries: 0,
+    });
+  });
+
+  it.each([-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
+    'rejects maxRetries %s',
+    (maxRetries) => {
+      expect(() => new HttpClient({ apiKey: 'test-key', maxRetries })).toThrow(
+        /maxRetries must be a whole number/,
+      );
+    },
+  );
+
+  describe('user token redaction', () => {
+    it.each([
+      ['a token path', '/users/abc123/sets/', '/users/:user_token/sets/'],
+      ['a badge', '/users/badges/12/', '/users/badges/12/'],
+      ['the login path', '/users/_token/', '/users/_token/'],
+    ])('reports the right URL for %s', async (_, path, reported) => {
+      const fake = createFakeFetch({ status: 404, body: { detail: 'Not found.' } });
+
+      await expect(client(fake.fetch).get(path)).rejects.toMatchObject({
+        url: `${BASE}${reported}`,
+      });
     });
   });
 
@@ -119,8 +143,21 @@ describe('HttpClient', () => {
         .catch((e: unknown) => e);
 
       await vi.advanceTimersByTimeAsync(2000);
-      expect(await result).toMatchObject({ status: 429 });
+      const error = await result;
+      expect(error).toBeInstanceOf(RebrickableError);
+      expect(error).toMatchObject({ status: 429, retries: 2 });
+      expect(String((error as Error).message)).toContain('failed with 429 after 2 retries');
       expect(fake.fetch).toHaveBeenCalledTimes(3);
+    });
+
+    it('does not retry when maxRetries is 0', async () => {
+      const fake = createFakeFetch({ status: 429, headers: { 'retry-after': '1' }, body: {} });
+
+      await expect(client(fake.fetch, { maxRetries: 0 }).get('/lego/sets/')).rejects.toMatchObject({
+        status: 429,
+        retries: 0,
+      });
+      expect(fake.fetch).toHaveBeenCalledTimes(1);
     });
 
     it('stops waiting when the request is aborted', async () => {
@@ -220,6 +257,22 @@ describe('HttpClient', () => {
       await expect(result).resolves.toEqual({ id: 7 });
       expect(fake.body(1)).toBe(fake.body(0));
       expect(fake.headers(1).get('content-type')).toBe('application/x-www-form-urlencoded');
+    });
+
+    it('gives up on a write after maxRetries', async () => {
+      vi.useFakeTimers();
+      const throttled = { status: 429, headers: { 'retry-after': '1' }, body: {} };
+      const fake = createFakeFetch(throttled, throttled);
+
+      const result = client(fake.fetch, { maxRetries: 1 })
+        .post('/users/abc/setlists/', { body: { name: 'Wishlist' } })
+        .catch((e: unknown) => e);
+      await vi.advanceTimersByTimeAsync(1000);
+      vi.useRealTimers();
+
+      expect(await result).toMatchObject({ status: 429, retries: 1 });
+      expect(String(((await result) as Error).message)).toContain('after 1 retry:');
+      expect(fake.fetch).toHaveBeenCalledTimes(2);
     });
   });
 

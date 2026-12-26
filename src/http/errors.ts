@@ -11,8 +11,14 @@ export class RebrickableError extends Error {
     readonly url: string,
     /** Parsed JSON body if the response had one, otherwise the raw text */
     readonly body: unknown,
+    /**
+     * How many times the request was retried after a 429 before giving up.
+     * Equals the client's `maxRetries` when the retries ran out.
+     */
+    readonly retries = 0,
   ) {
-    super(`Rebrickable API request failed with ${status}: ${describe(body)} (${url})`);
+    const after = retries > 0 ? ` after ${retries} ${retries === 1 ? 'retry' : 'retries'}` : '';
+    super(`Rebrickable API request failed with ${status}${after}: ${describe(body)} (${url})`);
   }
 
   /** The `detail` message Rebrickable includes in most error bodies */

@@ -176,8 +176,22 @@ Rebrickable allows about one request per second. Each client spaces its requests
 const client = new Rebrickable({
   apiKey: 'your-api-key',
   minRequestInterval: 1000, // milliseconds between requests (default)
-  maxRetries: 3, // retries after a 429 response (default)
+  maxRetries: 3, // retries after a 429 response (default); 0 turns retries off
 });
+```
+
+Writes are retried too. That's safe because Rebrickable rejects a throttled request before acting on it, so a retried `add` can't add anything twice.
+
+When the retries run out, the request rejects with a `RebrickableError` whose `status` is 429 and whose `retries` says how many were made:
+
+```ts
+try {
+  await me.sets.add({ set_num: '75034-1' });
+} catch (error) {
+  if (error instanceof RebrickableError && error.status === 429) {
+    console.log(`Still throttled after ${error.retries} retries; try again later.`);
+  }
+}
 ```
 
 ## Cancelling requests
