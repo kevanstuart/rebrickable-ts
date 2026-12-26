@@ -1,0 +1,283 @@
+{
+  "request": "/users/:user_token/parts/?page_size=3",
+  "status": 200,
+  "captured": "2026-12-25T19:39:58.630Z",
+  "body": {
+    "count": 3,
+    "next": null,
+    "previous": null,
+    "results": [
+      {
+        "list_id": 1185131,
+        "quantity": 10,
+        "part": {
+          "part_num": "3001",
+          "name": "Brick 2 x 4",
+          "part_cat_id": 11,
+          "part_url": "https://rebrickable.com/parts/3001/brick-2-x-4/",
+          "part_img_url": "https://cdn.rebrickable.com/media/parts/elements/300121.jpg",
+          "external_ids": {
+            "BrickLink": [
+              "3001"
+            ],
+            "BrickOwl": [
+              "771344"
+            ],
+            "Brickset": [
+              "15589",
+              "3001",
+              "54534",
+              "72841"
+            ],
+            "LDraw": [
+              "3001"
+            ],
+            "LEGO": [
+              "15589",
+              "3001",
+              "54534",
+              "72841"
+            ]
+          }
+        },
+        "color": {
+          "id": 4,
+          "name": "Red",
+          "rgb": "C91A09",
+          "is_trans": false,
+          "external_ids": {
+            "BrickLink": {
+              "ext_ids": [
+                5
+              ],
+              "ext_descrs": [
+                [
+                  "Red"
+                ]
+              ]
+            },
+            "BrickOwl": {
+              "ext_ids": [
+                81
+              ],
+              "ext_descrs": [
+                [
+                  "Red"
+                ]
+              ]
+            },
+            "LEGO": {
+              "ext_ids": [
+                21
+              ],
+              "ext_descrs": [
+                [
+                  "Bright red",
+                  "BR.RED"
+                ]
+              ]
+            },
+            "Peeron": {
+              "ext_ids": [
+                null
+              ],
+              "ext_descrs": [
+                [
+                  "red"
+                ]
+              ]
+            },
+            "LDraw": {
+              "ext_ids": [
+                4
+              ],
+              "ext_descrs": [
+                [
+                  "Red"
+                ]
+              ]
+            }
+          }
+        }
+      },
+      {
+        "list_id": 1185131,
+        "quantity": 20,
+        "part": {
+          "part_num": "3002",
+          "name": "Brick 2 x 3",
+          "part_cat_id": 11,
+          "part_url": "https://rebrickable.com/parts/3002/brick-2-x-3/",
+          "part_img_url": "https://cdn.rebrickable.com/media/parts/elements/300201.jpg",
+          "external_ids": {
+            "BrickLink": [
+              "3002"
+            ],
+            "BrickOwl": [
+              "462227"
+            ],
+            "Brickset": [
+              "3002"
+            ],
+            "LDraw": [
+              "3002"
+            ],
+            "LEGO": [
+              "3002"
+            ]
+          }
+        },
+        "color": {
+          "id": 1,
+          "name": "Blue",
+          "rgb": "0055BF",
+          "is_trans": false,
+          "external_ids": {
+            "BrickLink": {
+              "ext_ids": [
+                7
+              ],
+              "ext_descrs": [
+                [
+                  "Blue"
+                ]
+              ]
+            },
+            "BrickOwl": {
+              "ext_ids": [
+                39
+              ],
+              "ext_descrs": [
+                [
+                  "Blue"
+                ]
+              ]
+            },
+            "LEGO": {
+              "ext_ids": [
+                23
+              ],
+              "ext_descrs": [
+                [
+                  "Bright Blue",
+                  "BR.BLUE"
+                ]
+              ]
+            },
+            "Peeron": {
+              "ext_ids": [
+                null
+              ],
+              "ext_descrs": [
+                [
+                  "blue"
+                ]
+              ]
+            },
+            "LDraw": {
+              "ext_ids": [
+                1
+              ],
+              "ext_descrs": [
+                [
+                  "Blue"
+                ]
+              ]
+            }
+          }
+        }
+      },
+      {
+        "list_id": 1185131,
+        "quantity": 5,
+        "part": {
+          "part_num": "3003",
+          "name": "Brick 2 x 2",
+          "part_cat_id": 11,
+          "part_url": "https://rebrickable.com/parts/3003/brick-2-x-2/",
+          "part_img_url": "https://cdn.rebrickable.com/media/parts/elements/300301.jpg",
+          "external_ids": {
+            "BrickLink": [
+              "3003"
+            ],
+            "BrickOwl": [
+              "939628"
+            ],
+            "Brickset": [
+              "15591",
+              "3003",
+              "62404"
+            ],
+            "LDraw": [
+              "3003"
+            ],
+            "LEGO": [
+              "15591",
+              "3003",
+              "62404"
+            ]
+          }
+        },
+        "color": {
+          "id": 15,
+          "name": "White",
+          "rgb": "FFFFFF",
+          "is_trans": false,
+          "external_ids": {
+            "BrickLink": {
+              "ext_ids": [
+                1
+              ],
+              "ext_descrs": [
+                [
+                  "White"
+                ]
+              ]
+            },
+            "BrickOwl": {
+              "ext_ids": [
+                92
+              ],
+              "ext_descrs": [
+                [
+                  "White"
+                ]
+              ]
+            },
+            "Peeron": {
+              "ext_ids": [
+                null
+              ],
+              "ext_descrs": [
+                [
+                  "white"
+                ]
+              ]
+            },
+            "LDraw": {
+              "ext_ids": [
+                15
+              ],
+              "ext_descrs": [
+                [
+                  "White"
+                ]
+              ]
+            },
+            "LEGO": {
+              "ext_ids": [
+                1
+              ],
+              "ext_descrs": [
+                [
+                  "White",
+                  "WHITE V.3"
+                ]
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

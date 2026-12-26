@@ -1,0 +1,11 @@
+{
+  "request": "/users/:user_token/partlists/",
+  "status": 201,
+  "captured": "2026-12-25T19:40:34.390Z",
+  "body": {
+    "id": 1185133,
+    "is_buildable": false,
+    "name": "live-test-fixtures",
+    "num_parts": 0
+  }
+}

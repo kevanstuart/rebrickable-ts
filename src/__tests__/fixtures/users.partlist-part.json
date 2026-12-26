@@ -1,0 +1,98 @@
+{
+  "request": "/users/:user_token/partlists/1185131/parts/3001/4/",
+  "status": 200,
+  "captured": "2026-12-25T19:39:57.289Z",
+  "body": {
+    "list_id": 1185131,
+    "quantity": 10,
+    "part": {
+      "part_num": "3001",
+      "name": "Brick 2 x 4",
+      "part_cat_id": 11,
+      "part_url": "https://rebrickable.com/parts/3001/brick-2-x-4/",
+      "part_img_url": "https://cdn.rebrickable.com/media/parts/elements/300121.jpg",
+      "external_ids": {
+        "BrickLink": [
+          "3001"
+        ],
+        "BrickOwl": [
+          "771344"
+        ],
+        "Brickset": [
+          "15589",
+          "3001",
+          "54534",
+          "72841"
+        ],
+        "LDraw": [
+          "3001"
+        ],
+        "LEGO": [
+          "15589",
+          "3001",
+          "54534",
+          "72841"
+        ]
+      }
+    },
+    "color": {
+      "id": 4,
+      "name": "Red",
+      "rgb": "C91A09",
+      "is_trans": false,
+      "external_ids": {
+        "BrickLink": {
+          "ext_ids": [
+            5
+          ],
+          "ext_descrs": [
+            [
+              "Red"
+            ]
+          ]
+        },
+        "BrickOwl": {
+          "ext_ids": [
+            81
+          ],
+          "ext_descrs": [
+            [
+              "Red"
+            ]
+          ]
+        },
+        "LEGO": {
+          "ext_ids": [
+            21
+          ],
+          "ext_descrs": [
+            [
+              "Bright red",
+              "BR.RED"
+            ]
+          ]
+        },
+        "Peeron": {
+          "ext_ids": [
+            null
+          ],
+          "ext_descrs": [
+            [
+              "red"
+            ]
+          ]
+        },
+        "LDraw": {
+          "ext_ids": [
+            4
+          ],
+          "ext_descrs": [
+            [
+              "Red"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

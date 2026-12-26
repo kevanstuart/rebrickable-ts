@@ -1,0 +1,8 @@
+{
+  "request": "/users/:user_token/partlists/1185133/parts/",
+  "status": 400,
+  "captured": "2026-12-25T19:40:41.760Z",
+  "body": [
+    "Part 3001 already exists in List 1185133. Use PUT/PATCH to update it instead."
+  ]
+}

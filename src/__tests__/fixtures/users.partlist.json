@@ -1,0 +1,11 @@
+{
+  "request": "/users/:user_token/partlists/1185131/",
+  "status": 200,
+  "captured": "2026-12-25T19:39:52.949Z",
+  "body": {
+    "id": 1185131,
+    "is_buildable": false,
+    "name": "Fixtures",
+    "num_parts": 35
+  }
+}

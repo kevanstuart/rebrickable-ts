@@ -1,0 +1,8 @@
+{
+  "request": "/users/:user_token/partlists/1185133/parts/3001/4/",
+  "status": 200,
+  "captured": "2026-12-25T19:40:40.434Z",
+  "body": {
+    "quantity": 7
+  }
+}
