@@ -44,12 +44,13 @@ Copy `src/resources/colors.ts` as the template, then:
 1. Confirm the path is in `src/endpoints.ts`.
 2. Write the model and input types in `src/models/<Name>/index.ts` from the captured fixtures, and export them from `src/models/index.ts`.
 3. Write the resource class in `src/resources/<name>.ts`.
-4. Add it to `Rebrickable` in `src/rebrickable.ts`, and export its type from `src/index.ts`.
+4. Add it to `Rebrickable` in `src/rebrickable.ts`, and export its type from `src/index.ts`. A resource under `/users/:user_token/` goes on `UserResource` in `src/resources/user.ts` instead. Its constructor takes the `UserPath` function rather than the token, which stays private to `UserResource`.
 5. Add tests (see [Testing](#testing)).
 
 ### Resource methods
 
 - **Name methods `list`, `listAll` and `get`** for a paged list, every page, and a single item. Sub-resources take a descriptive name (`sets.parts`, `parts.colorSets`).
+- **Name write methods by what they change.** Use `create`, `update` and `delete` for a list itself (`me.setLists.create`), and `add`, `update` and `remove` for the items in a list or collection (`me.setLists.sets.add`). `add` takes one item or an array, with an overload for each, because Rebrickable sends back a different shape for each.
 - **Give `listAll` to top-level lists only.** It defaults `page_size` to 1000 and its input type omits `page` (`AllPagesInput<T>`). Sub-lists rarely exceed one page.
 - **Give single-item methods no `ordering`**: ordering one item has no effect.
 - **Make methods `async`**, so invalid input such as an empty ID reaches the caller as a rejected promise.
@@ -84,7 +85,7 @@ Copy `src/resources/colors.ts` as the template, then:
 - **Unit tests** use `createFakeFetch` (`src/__tests__/fake-fetch.ts`) with captured fixtures as responses. When a fixture is page 1 of many, serve its results through `page()` for `listAll` tests, or the iterator will follow the real `next` link.
 - **Model checks** in `src/__tests__/models.spec.ts` assert `fixture.body satisfies Model` for every fixture, so `yarn typecheck` fails when a model claims a field the API doesn't send. This only works in one direction, so **also add a unit test that reads any detail-only field** (as `elements.spec.ts` reads `part.year_from`).
 - **Type tests** use `// @ts-expect-error` to prove invalid input fails to compile, such as `page` on `listAll` or a string ID.
-- **Live tests all go in `src/__tests__/live.spec.ts`**, one `describe` per resource. They share one client and one rate limit; separate files would run in parallel and risk 429 responses.
+- **Live tests all go in `src/__tests__/live.spec.ts`**, one `describe` per resource. They share one client and one rate limit; separate files would run in parallel and risk 429 responses. User resources nest inside the `user account` block, which logs in to the test account once and is skipped without its credentials. A test that writes undoes its changes in `afterAll`, using its own `live-test-` list where it needs one (see [Setup](#setup)).
 
 ## Workflow
 
