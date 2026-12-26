@@ -4,6 +4,10 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
+Adds the user account endpoints: log in, then read and change a user's sets, parts, lists and lost parts.
+
 ### Added
 
 - `badges` resource with `list`, `listAll` and `get`, for the badges users can earn on Rebrickable.
@@ -20,6 +24,7 @@ All notable changes to this package are documented here. The format follows [Kee
 ### Changed
 
 - `maxRetries` must be a whole number from 0, and the client throws a `RangeError` otherwise.
+- Releases are published from GitHub Actions with npm provenance, which links each version to the commit it was built from.
 
 ## [0.1.0] - 2026-10-26
 
@@ -36,5 +41,6 @@ First release.
 - Request cancelling with `AbortSignal`, and a custom `fetch` option.
 - ESM, CommonJS and type definitions, with no runtime dependencies. Supports Node.js 18 and later.
 
-[Unreleased]: https://github.com/kevanstuart/rebrickable-ts/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/kevanstuart/rebrickable-ts/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/kevanstuart/rebrickable-ts/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/kevanstuart/rebrickable-ts/releases/tag/v0.1.0
